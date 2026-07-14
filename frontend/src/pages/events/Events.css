@@ -1,0 +1,898 @@
+/* Events.css — page-specific styles for the admin Events module.
+   Reuses the project's existing global utility classes (page-header,
+   search-bar, btn-primary, modal-*, form-group, icon-btn, empty-state,
+   shimmer/skel-*) which are already defined globally and shared by every
+   other CRUD module (News, Slider, Client, etc.) — only Events-specific
+   classes are defined here, same split as News.css. */
+
+.events-page {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+/* ---------- Grid / Card view ---------- */
+.events-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1.25rem;
+}
+
+.event-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 0.875rem;
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  /* NOTE: intentionally no overflow:hidden here — it used to clip the
+     Actions dropdown (.nl-actions-dropdown) whenever it opened near the
+     bottom of the card. Corner-rounding for the image is instead handled
+     by .event-card-image's own overflow:hidden + matching radius below. */
+}
+
+.event-card-image {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: var(--bg-table-head);
+  overflow: hidden;
+  border-radius: 0.875rem 0.875rem 0 0;
+}
+
+.event-card-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.event-card-image .image-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2rem;
+}
+
+.event-card-image .badge {
+  position: absolute;
+  top: 0.625rem;
+  right: 0.625rem;
+}
+
+.event-card-body {
+  padding: 1rem 1.125rem 1.125rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.event-card-date,
+.event-card-location {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--txt-secondary);
+}
+
+.event-card-body h3 {
+  margin: 0.15rem 0 0.25rem;
+  font-size: 1rem;
+  color: var(--txt-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.event-card-desc {
+  font-size: 0.85rem;
+  color: var(--txt-secondary);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* ---------- Table view ---------- */
+.events-table-wrap {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 0.875rem;
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.events-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.events-table th {
+  text-align: left;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--txt-secondary);
+  background: var(--bg-table-head);
+  padding: 0.75rem 1rem;
+  white-space: nowrap;
+}
+
+.events-table td {
+  padding: 0.65rem 1rem;
+  border-top: 1px solid var(--border);
+  vertical-align: middle;
+}
+
+.events-table th.sortable {
+  cursor: pointer;
+  user-select: none;
+}
+
+.events-table .table-thumb {
+  width: 48px;
+  height: 48px;
+  border-radius: 0.5rem;
+  object-fit: cover;
+}
+
+.events-table .table-thumb-placeholder {
+  width: 48px;
+  height: 48px;
+  border-radius: 0.5rem;
+  background: var(--bg-table-head);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.events-table .table-title {
+  font-weight: 600;
+  color: var(--txt-primary);
+}
+
+/* ---------- Actions column: sticky so it's always reachable without
+   horizontally scrolling the table on narrow screens ---------- */
+.events-table th.col-actions-head,
+.events-table td.col-actions {
+  position: sticky;
+  right: 0;
+  z-index: 5;
+}
+
+.events-table td.col-actions {
+  background: var(--bg-card);
+  box-shadow: -6px 0 8px -6px rgba(0, 0, 0, 0.15);
+}
+
+.events-table th.col-actions-head {
+  background: var(--bg-table-head);
+  box-shadow: -6px 0 8px -6px rgba(0, 0, 0, 0.15);
+}
+
+/* Flip the dropdown to open upward for the last few rows so it doesn't
+   get cut off against the bottom of the table / need extra scrolling.
+   (CSS-only heuristic — a portal-based fix in ActionsMenu.jsx, computing
+   real available space, would be the fully robust version of this.) */
+.events-table tbody tr:nth-last-child(-n+3) .nl-actions-dropdown {
+  top: auto;
+  bottom: calc(100% + 4px);
+}
+
+/* Truncate long text instead of forcing the table wider than necessary */
+.events-table .col-title,
+.events-table .col-location {
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- Status badge ---------- */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+}
+
+.badge-blue {
+  background: var(--badge-blue-bg);
+  color: var(--badge-blue-c);
+}
+
+.badge-gray {
+  background: var(--badge-gray-bg);
+  color: var(--badge-gray-c);
+}
+
+/* ---------- Form layout (used inside the create/edit modal) ---------- */
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.form-group-inline {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  color: var(--txt-primary);
+  cursor: pointer;
+}
+
+.checkbox-label input[type='checkbox'] {
+  width: 16px;
+  height: 16px;
+}
+
+@media (max-width: 540px) {
+  .form-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- View-details modal ---------- */
+.view-modal-image {
+  width: 100%;
+  max-height: 240px;
+  object-fit: cover;
+  border-radius: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.view-modal-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.85rem;
+  color: var(--txt-secondary);
+  margin-bottom: 0.5rem;
+}
+
+/* ---------- Schedule / Agenda editor (inside the create/edit modal) ---------- */
+.schedule-section {
+  border-top: 1px solid var(--border);
+  padding-top: 1rem;
+  margin-top: 0.25rem;
+}
+
+.schedule-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+}
+
+.schedule-section-header label {
+  font-weight: 600;
+}
+
+.btn-add-schedule {
+  padding: 0.35rem 0.75rem;
+  font-size: 0.82rem;
+}
+
+.schedule-empty-hint {
+  font-size: 0.82rem;
+  color: var(--txt-secondary);
+  margin: 0 0 0.5rem;
+}
+
+.schedule-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.schedule-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  background: var(--bg-table-head);
+  border: 1px solid var(--border);
+  border-radius: 0.625rem;
+  padding: 0.75rem;
+}
+
+.schedule-row-fields {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.schedule-row-top {
+  gap: 0.75rem;
+}
+
+.schedule-row-remove {
+  flex-shrink: 0;
+  margin-top: 0.25rem;
+}
+
+/* ---------- Schedule / Agenda (read-only view modal) ---------- */
+.view-modal-schedule {
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border);
+}
+
+.view-modal-schedule h4 {
+  margin: 0 0 0.5rem;
+  font-size: 0.9rem;
+  color: var(--txt-primary);
+}
+
+.view-modal-schedule-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.view-modal-schedule-row {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.view-modal-schedule-time {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--badge-blue-c, var(--txt-secondary));
+  white-space: nowrap;
+}
+
+.view-modal-schedule-title {
+  font-weight: 600;
+  color: var(--txt-primary);
+  font-size: 0.88rem;
+}
+
+.view-modal-schedule-details {
+  margin: 0.15rem 0 0;
+  font-size: 0.8rem;
+  color: var(--txt-secondary);
+}
+
+/* schedule_details is now rich HTML (from RichTextEditor) instead of plain
+   text — reset spacing on the first/last child and tighten list indents so
+   it doesn't look like it was dropped in from a word processor. */
+.view-modal-schedule-details > :first-child {
+  margin-top: 0;
+}
+.view-modal-schedule-details > :last-child {
+  margin-bottom: 0;
+}
+.view-modal-schedule-details ul,
+.view-modal-schedule-details ol {
+  padding-left: 1.1rem;
+  margin: 0.35rem 0;
+}
+
+/* ---------- Schedule count badge (card view) ---------- */
+.event-card-schedule-count {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--txt-secondary);
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   Email campaign additions below — mirrors Newsletters.css's `.nl-*`
+   patterns under an `.ev-` prefix (per-module copies rather than a shared
+   stylesheet, per the same "keep it self-contained" preference used for
+   the backend membersForSelection logic). The `.nl-actions-*` / `.sr-only`
+   rules ARE duplicated verbatim (not renamed) because ActionsMenu.jsx is
+   reused as-is and its class names are hardcoded in that component.
+   ══════════════════════════════════════════════════════════════════════ */
+
+/* ---------- Actions dropdown (ActionsMenu.jsx — class names hardcoded
+   in that shared component, so these must match exactly, not `.ev-`) --- */
+.nl-actions-menu {
+  position: relative;
+  display: inline-block;
+}
+
+.nl-actions-trigger {
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  border-radius: 0.5rem;
+  font-size: 1.1rem;
+  line-height: 1;
+  color: var(--txt-secondary);
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.nl-actions-trigger:hover,
+.nl-actions-trigger:focus-visible {
+  background: var(--bg-table-head);
+  color: var(--txt-primary);
+  border-color: var(--txt-secondary);
+  outline: none;
+}
+
+.nl-actions-trigger[aria-expanded="true"] {
+  background: var(--bg-table-head);
+  color: var(--txt-primary);
+}
+
+.nl-actions-dropdown {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  min-width: 190px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 0.625rem;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  padding: 0.35rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  z-index: 30;
+}
+
+.nl-actions-item {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  border: none;
+  background: transparent;
+  color: var(--txt-primary);
+  font-size: 0.85rem;
+  text-align: left;
+  text-decoration: none;
+  padding: 0.5rem 0.6rem;
+  border-radius: 0.4rem;
+  cursor: pointer;
+  transition: background 0.12s ease;
+}
+
+.nl-actions-item:hover:not(:disabled),
+.nl-actions-item:focus-visible {
+  background: var(--bg-table-head);
+  outline: none;
+}
+
+.nl-actions-item:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.nl-actions-item-danger {
+  color: #dc2626;
+}
+
+.nl-actions-item-danger:hover:not(:disabled) {
+  background: #fef2f2;
+}
+
+.nl-actions-icon {
+  width: 1.1rem;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- Small button (Select All Loaded / Retry) ---------- */
+.btn-sm {
+  padding: 0.3rem 0.65rem;
+  font-size: 0.78rem;
+}
+
+/* ---------- Card title row + Sending badge ---------- */
+.event-card-title-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.event-card-title-row h3 {
+  margin: 0;
+  flex: 1;
+  min-width: 0;
+}
+
+.ev-badge {
+  font-size: 0.68rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.ev-badge-sending {
+  background: #fef3c7;
+  color: #92400e;
+  margin-left: 0.5rem;
+}
+
+/* ---------- Generic hint text (mirrors nl-file-hint) ---------- */
+.ev-hint {
+  margin: 0.25rem 0 0;
+  font-size: 0.78rem;
+  color: var(--txt-secondary);
+}
+
+/* ---------- Send Email modal ---------- */
+.ev-send-modal {
+  max-width: 560px;
+  width: 100%;
+}
+
+.ev-recipient-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  margin-top: 0.25rem;
+}
+
+.ev-radio-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.88rem;
+  color: var(--txt-primary);
+  cursor: pointer;
+}
+
+/* ---------- Member summary stats bar ---------- */
+.ev-member-summary {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.6rem;
+  margin: 0.25rem 0 1rem;
+}
+
+.ev-member-summary > div {
+  background: var(--bg-table-head);
+  border: 1px solid var(--border);
+  border-radius: 0.625rem;
+  padding: 0.6rem 0.5rem;
+  text-align: center;
+}
+
+.ev-member-summary strong {
+  display: block;
+  font-size: 1.05rem;
+  color: var(--txt-primary);
+  line-height: 1.2;
+}
+
+.ev-member-summary span {
+  font-size: 0.7rem;
+  color: var(--txt-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.ev-member-summary .ev-summary-warn strong {
+  color: #b45309;
+}
+
+/* ---------- Select all / deselect all row ---------- */
+.ev-select-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.5rem 0;
+}
+
+.ev-select-count {
+  margin-left: auto;
+  font-size: 0.8rem;
+  color: var(--txt-secondary);
+  white-space: nowrap;
+}
+
+/* ---------- Member list ---------- */
+.ev-member-list {
+  margin-top: 0.5rem;
+  max-height: 260px;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: 0.625rem;
+  background: var(--bg-card);
+}
+
+.ev-member-list-empty,
+.ev-member-list-loading {
+  padding: 1rem;
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--txt-secondary);
+}
+
+.ev-member-row {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1.3fr);
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.55rem 0.75rem;
+  border-top: 1px solid var(--border);
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+
+.ev-member-row:first-child {
+  border-top: none;
+}
+
+.ev-member-row:hover {
+  background: var(--bg-table-head);
+}
+
+.ev-member-row-disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.ev-member-row-disabled:hover {
+  background: transparent;
+}
+
+.ev-member-name {
+  font-weight: 600;
+  color: var(--txt-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ev-member-meta,
+.ev-member-email {
+  color: var(--txt-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ev-no-email {
+  color: #b45309;
+  font-style: normal;
+  font-size: 0.78rem;
+}
+
+/* ---------- Email content / preview ---------- */
+.ev-preview-toggle {
+  background: none;
+  border: none;
+  color: var(--badge-blue-c, #2563eb);
+  font-size: 0.85rem;
+  cursor: pointer;
+  padding: 0.25rem 0;
+  text-align: left;
+  margin-bottom: 0.5rem;
+}
+
+.ev-email-preview {
+  background: var(--bg-table-head);
+  border: 1px solid var(--border);
+  border-radius: 0.625rem;
+  padding: 1rem;
+  margin-bottom: 1rem;
+}
+
+.ev-preview-subject {
+  font-weight: 700;
+  margin: 0 0 0.35rem;
+  color: var(--txt-primary);
+}
+
+.ev-preview-meta {
+  font-size: 0.78rem;
+  color: var(--txt-secondary);
+  margin: 0 0 0.5rem;
+}
+
+.ev-preview-body {
+  font-size: 0.85rem;
+  color: var(--txt-primary);
+  line-height: 1.6;
+  margin: 0;
+}
+
+.ev-preview-btn {
+  display: inline-block;
+  background: #dc2626;
+  color: #fff;
+  padding: 0.4rem 1rem;
+  border-radius: 0.4rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+/* ---------- Post-send summary ---------- */
+.ev-send-summary p {
+  margin: 0 0 0.5rem;
+  color: var(--txt-primary);
+}
+
+.ev-send-skipped {
+  color: #b45309;
+}
+
+/* ---------- Send History modal ---------- */
+.ev-history-modal {
+  max-width: 640px;
+}
+
+.ev-history-summary {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.ev-history-summary > div {
+  background: var(--bg-table-head);
+  border: 1px solid var(--border);
+  border-radius: 0.625rem;
+  padding: 0.75rem;
+  text-align: center;
+}
+
+.ev-history-summary strong {
+  display: block;
+  font-size: 1.1rem;
+  color: var(--txt-primary);
+}
+
+.ev-history-summary span {
+  font-size: 0.75rem;
+  color: var(--txt-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.ev-history-table-wrap {
+  max-height: 320px;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: 0.625rem;
+}
+
+.ev-history-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+
+.ev-history-table th {
+  position: sticky;
+  top: 0;
+  text-align: left;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  color: var(--txt-secondary);
+  background: var(--bg-table-head);
+  padding: 0.6rem 0.85rem;
+}
+
+.ev-history-table td {
+  padding: 0.55rem 0.85rem;
+  border-top: 1px solid var(--border);
+  vertical-align: top;
+}
+
+.ev-history-error {
+  font-size: 0.72rem;
+  color: #dc2626;
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- Responsive: narrow modal ---------- */
+@media (max-width: 560px) {
+  .ev-member-summary {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.4rem;
+  }
+
+  .ev-member-summary strong {
+    font-size: 0.9rem;
+  }
+
+  .ev-member-row {
+    grid-template-columns: 18px 1fr;
+    grid-template-areas:
+      "check name"
+      "check meta"
+      "check email";
+    row-gap: 0.15rem;
+  }
+
+  .ev-member-row input { grid-area: check; align-self: start; margin-top: 0.15rem; }
+  .ev-member-row .ev-member-name  { grid-area: name; white-space: normal; }
+  .ev-member-row .ev-member-meta { grid-area: meta; font-size: 0.76rem; }
+  .ev-member-row .ev-member-email { grid-area: email; font-size: 0.76rem; }
+
+  .ev-select-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .ev-select-count {
+    margin-left: 0;
+  }
+}
+
+/* ---------- Responsive: Events table + grid + toolbar ---------- */
+@media (max-width: 900px) {
+  /* Least essential column first — full schedule detail is still one tap
+     away via the View action, so dropping the count column here removes a
+     chunk of horizontal scroll for tablets without losing functionality. */
+  .events-table .col-schedule {
+    display: none;
+  }
+}
+
+@media (max-width: 680px) {
+  .events-table .col-location {
+    display: none;
+  }
+  .events-table .col-title,
+  .events-table .col-location {
+    max-width: 150px;
+  }
+  .events-table th,
+  .events-table td {
+    padding: 0.6rem 0.7rem;
+    font-size: 0.85rem;
+  }
+  .events-table .table-thumb,
+  .events-table .table-thumb-placeholder {
+    width: 36px;
+    height: 36px;
+  }
+}
+
+@media (max-width: 540px) {
+  .events-grid {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+  .event-card-body {
+    padding: 0.85rem 1rem 1rem;
+  }
+  .nl-actions-dropdown {
+    min-width: 170px;
+  }
+}

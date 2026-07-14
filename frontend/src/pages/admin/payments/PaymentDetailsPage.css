@@ -1,0 +1,478 @@
+/* ============================================================
+   PaymentDetailsPage.css
+   Same design tokens as PaymentsPage.css (var(--card-bg),
+   var(--border), var(--txt-primary), etc.) so Light/Dark mode
+   stay in sync automatically — no JS required.
+   ============================================================ */
+
+.payment-details-page {
+  padding: 24px;
+  max-width: 1200px;
+  margin: 0 auto;
+  width: 100%;
+  box-sizing: border-box;
+  overflow-x: hidden;
+}
+
+.payment-details-page * {
+  box-sizing: border-box;
+}
+
+/* ── Loading / error states ──────────────────────────────────── */
+.payment-details-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 400px;
+  color: var(--txt-muted);
+  padding: 24px;
+  text-align: center;
+}
+
+.payment-details-loading .spinner {
+  width: 40px;
+  height: 40px;
+  border: 3px solid var(--border-light);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: pdp-spin 0.8s linear infinite;
+  margin-bottom: 16px;
+}
+
+@keyframes pdp-spin {
+  to { transform: rotate(360deg); }
+}
+
+.payment-details-error {
+  text-align: center;
+  padding: 60px 20px;
+}
+
+.payment-details-error .pdp-error-icon {
+  font-size: 48px;
+  margin-bottom: 16px;
+}
+
+.payment-details-error h2 {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--txt-primary);
+  margin: 0 0 8px;
+}
+
+.payment-details-error p {
+  color: var(--txt-muted);
+  margin: 0 0 20px;
+}
+
+/* ── Header ───────────────────────────────────────────────────── */
+.pdp-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.pdp-header-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.pdp-header-left h1 {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--txt-primary);
+  margin: 0;
+}
+
+.pdp-header-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* ── Buttons ──────────────────────────────────────────────────── */
+.pdp-btn {
+  padding: 9px 20px;
+  border: none;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.pdp-btn:hover {
+  transform: translateY(-1px);
+}
+
+.pdp-btn-secondary {
+  background: var(--surface);
+  color: var(--txt-secondary);
+  border: 1px solid var(--border);
+}
+.pdp-btn-secondary:hover {
+  background: var(--row-hover);
+}
+
+.pdp-btn-primary {
+  background: var(--accent);
+  color: #fff;
+}
+.pdp-btn-primary:hover {
+  box-shadow: 0 4px 12px var(--accent-glow);
+}
+
+/* ── Details grid ─────────────────────────────────────────────── */
+.pdp-details-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+}
+
+.pdp-detail-card {
+  background: var(--card-bg);
+  border-radius: 12px;
+  padding: 20px 24px;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  min-width: 0;
+}
+
+.pdp-detail-card h3 {
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--accent);
+  margin: 0 0 16px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border-light);
+}
+
+.pdp-detail-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 8px 0;
+  font-size: 13px;
+  border-bottom: 1px solid var(--border-light);
+}
+
+.pdp-detail-row:last-child {
+  border-bottom: none;
+}
+
+.pdp-detail-row .pdp-label {
+  color: var(--txt-muted);
+  flex-shrink: 0;
+}
+
+.pdp-detail-row .pdp-value {
+  color: var(--txt-primary);
+  font-weight: 500;
+  text-align: right;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+.pdp-value--mono {
+  font-size: 11.5px;
+  font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+  word-break: break-all;
+}
+
+/* ── Badges ───────────────────────────────────────────────────── */
+.pdp-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 12px;
+  border-radius: 100px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.pdp-badge--success   { background: rgba(31,  138, 76,  0.10); color: #1f8a4c; }
+.pdp-badge--warning   { background: rgba(180, 95,  6,   0.10); color: #b45f06; }
+.pdp-badge--danger    { background: rgba(179, 38,  30,  0.10); color: #b3261e; }
+.pdp-badge--secondary { background: rgba(108, 117, 125, 0.10); color: #6c757d; }
+.pdp-badge--info      { background: rgba(29,  111, 165, 0.10); color: #1d6fa5; }
+
+.pdp-status-badge-large {
+  font-size: 14px;
+  padding: 6px 16px;
+  font-weight: 700;
+}
+
+.pdp-full-width {
+  grid-column: 1 / -1;
+}
+
+.pdp-amount-large {
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--accent);
+}
+
+/* ── Status update modal (mirrors PaymentsPage modal tokens) ──── */
+.pdp-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 16px;
+  animation: pdp-fadeIn 0.2s ease;
+}
+
+@keyframes pdp-fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.pdp-modal-content {
+  background: var(--card-bg);
+  border-radius: 16px;
+  padding: 28px;
+  max-width: 480px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  animation: pdp-slideUp 0.3s ease;
+  box-shadow: 0 8px 40px rgba(0, 0, 0, 0.18);
+}
+
+@keyframes pdp-slideUp {
+  from { transform: translateY(20px); opacity: 0; }
+  to   { transform: translateY(0);    opacity: 1; }
+}
+
+.pdp-modal-content h3 {
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--txt-primary);
+  margin: 0 0 8px;
+}
+
+.pdp-modal-content p {
+  color: var(--txt-secondary);
+  font-size: 14px;
+  line-height: 1.6;
+  margin: 0;
+}
+
+.pdp-modal-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+  margin-top: 20px;
+  flex-wrap: wrap;
+}
+
+.pdp-modal-actions button {
+  padding: 10px 24px;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.2s;
+  flex: 1 1 auto;
+  min-width: 120px;
+}
+
+.pdp-btn-cancel {
+  background: var(--surface);
+  color: var(--txt-secondary);
+  border: 1px solid var(--border);
+}
+.pdp-btn-cancel:hover {
+  background: var(--row-hover);
+}
+
+.pdp-btn-confirm {
+  background: var(--accent);
+  color: #fff;
+}
+.pdp-btn-confirm:hover {
+  box-shadow: 0 4px 12px var(--accent-glow);
+}
+.pdp-btn-confirm:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.pdp-modal-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 16px;
+}
+
+.pdp-modal-field label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--txt-primary);
+}
+
+.pdp-modal-field select,
+.pdp-modal-field textarea {
+  padding: 9px 12px;
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  font-size: 14px;
+  font-family: inherit;
+  background: var(--input-bg);
+  color: var(--txt-primary);
+  transition: all 0.2s;
+  width: 100%;
+}
+
+.pdp-modal-field select:focus,
+.pdp-modal-field textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px var(--accent-glow);
+}
+
+.pdp-modal-field textarea {
+  resize: vertical;
+  min-height: 70px;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   RESPONSIVE
+   Breakpoints:
+     ≥ 1024px  → desktop  : 2-column detail grid
+     768–1023  → tablet   : 2-column detail grid, tighter padding
+     480–767   → phablet  : single-column detail grid
+     < 480px   → mobile   : tightest spacing, stacked header/buttons
+   ══════════════════════════════════════════════════════════════ */
+
+@media (max-width: 1023px) {
+  .payment-details-page {
+    padding: 20px;
+  }
+
+  .pdp-detail-card {
+    padding: 18px 20px;
+  }
+}
+
+@media (max-width: 767px) {
+  .payment-details-page {
+    padding: 16px;
+  }
+
+  .pdp-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .pdp-header-left {
+    justify-content: space-between;
+  }
+
+  .pdp-header-left h1 {
+    font-size: 19px;
+  }
+
+  .pdp-header-actions {
+    width: 100%;
+  }
+
+  .pdp-header-actions .pdp-btn {
+    flex: 1 1 auto;
+    width: 100%;
+  }
+
+  .pdp-details-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .pdp-full-width {
+    grid-column: 1;
+  }
+
+  .pdp-amount-large {
+    font-size: 22px;
+  }
+
+  .pdp-detail-card {
+    padding: 16px 18px;
+    border-radius: 10px;
+  }
+
+  .pdp-detail-row {
+    font-size: 12.5px;
+  }
+}
+
+@media (max-width: 479px) {
+  .payment-details-page {
+    padding: 12px;
+  }
+
+  .pdp-header-left {
+    gap: 8px;
+  }
+
+  .pdp-header-left h1 {
+    font-size: 17px;
+  }
+
+  .pdp-btn {
+    padding: 9px 14px;
+    font-size: 12.5px;
+  }
+
+  .pdp-detail-card {
+    padding: 14px;
+  }
+
+  .pdp-detail-row {
+    /* Long values (tx codes, SSL keys) get their own line so nothing overflows */
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+    padding: 8px 0;
+  }
+
+  .pdp-detail-row .pdp-value {
+    text-align: left;
+    width: 100%;
+  }
+
+  .pdp-amount-large {
+    font-size: 20px;
+  }
+
+  .pdp-modal-content {
+    padding: 20px;
+    border-radius: 14px;
+  }
+
+  .pdp-modal-actions button {
+    min-width: 0;
+  }
+}

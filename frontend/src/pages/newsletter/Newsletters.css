@@ -1,0 +1,699 @@
+/* Newsletters.css — page-specific styles for the admin Newsletter module.
+   Reuses the project's global utility classes (page-header, search-bar,
+   btn-primary, modal-*, form-group, icon-btn, empty-state, shimmer/skel-*)
+   — only Newsletter-specific classes are defined here, same split as Events.css. */
+
+.newsletters-page {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+/* ---------- Page header ----------
+   Defined here (scoped to this page) rather than relying purely on the
+   global .page-header rule, so the title block always sits left and the
+   "New Newsletter" button always sits right, regardless of what else is
+   defined globally. */
+.newsletters-page .page-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.newsletters-page .page-header > *:first-child {
+  text-align: left;
+  margin-right: auto;
+}
+
+.newsletters-page .page-header > .btn-primary {
+  flex-shrink: 0;
+  margin-left: auto;
+}
+
+@media (max-width: 640px) {
+  .newsletters-page .page-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .newsletters-page .page-header > .btn-primary {
+    margin-left: 0;
+    justify-content: center;
+  }
+}
+
+/* ---------- Table ---------- */
+.newsletters-table-wrap {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 0.875rem;
+  overflow-x: auto;
+  overflow-y: visible;
+  -webkit-overflow-scrolling: touch;
+}
+
+.newsletters-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.newsletters-table th {
+  text-align: left;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--txt-secondary);
+  background: var(--bg-table-head);
+  padding: 0.75rem 1rem;
+  white-space: nowrap;
+}
+
+.newsletters-table td {
+  padding: 0.65rem 1rem;
+  border-top: 1px solid var(--border);
+  vertical-align: middle;
+}
+
+.newsletters-table .col-thumb { width: 56px; }
+.newsletters-table .col-name  { min-width: 180px; }
+.newsletters-table .col-file  { max-width: 240px; }
+.newsletters-table .col-date  { white-space: nowrap; }
+.newsletters-table .col-actions,
+.newsletters-table .col-actions-head { width: 64px; text-align: center; }
+
+.newsletters-table .table-title {
+  font-weight: 600;
+  color: var(--txt-primary);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* ---------- Status badge (inline, next to name) ---------- */
+.nl-badge {
+  font-size: 0.68rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.nl-badge-sending {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+/* ---------- Actions dropdown ---------- */
+.nl-actions-menu {
+  position: relative;
+  display: inline-block;
+}
+
+.nl-actions-trigger {
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  border-radius: 0.5rem;
+  font-size: 1.1rem;
+  line-height: 1;
+  color: var(--txt-secondary);
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.nl-actions-trigger:hover,
+.nl-actions-trigger:focus-visible {
+  background: var(--bg-table-head);
+  color: var(--txt-primary);
+  border-color: var(--txt-secondary);
+  outline: none;
+}
+
+.nl-actions-trigger[aria-expanded="true"] {
+  background: var(--bg-table-head);
+  color: var(--txt-primary);
+}
+
+.nl-actions-dropdown {
+  position: fixed;
+  min-width: 190px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 0.625rem;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
+  padding: 0.35rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  z-index: 3000;
+  animation: nlDropdownFade 0.12s ease;
+}
+
+@keyframes nlDropdownFade {
+  from { opacity: 0; transform: translateY(-2px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.nl-actions-item {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  border: none;
+  background: transparent;
+  color: var(--txt-primary);
+  font-size: 0.85rem;
+  text-align: left;
+  text-decoration: none;
+  padding: 0.5rem 0.6rem;
+  border-radius: 0.4rem;
+  cursor: pointer;
+  transition: background 0.12s ease;
+}
+
+.nl-actions-item:hover:not(:disabled),
+.nl-actions-item:focus-visible {
+  background: var(--bg-table-head);
+  outline: none;
+}
+
+.nl-actions-item:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.nl-actions-item-danger {
+  color: #dc2626;
+}
+
+.nl-actions-item-danger:hover:not(:disabled) {
+  background: rgba(220, 38, 38, 0.1);
+}
+
+.nl-actions-icon {
+  width: 1.1rem;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- Mobile card list (hidden by default; shown under breakpoint) ---------- */
+.newsletters-card-list {
+  display: none;
+}
+
+@media (max-width: 720px) {
+  .newsletters-table-wrap { display: none; }
+
+  .newsletters-card-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .nl-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 0.875rem;
+    padding: 0.85rem;
+  }
+
+  .nl-card-top {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+
+  .nl-card-info {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+
+  .nl-card-info .nl-filename {
+    max-width: 100%;
+  }
+
+  .nl-card-meta {
+    margin-top: 0.6rem;
+    padding-top: 0.6rem;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.78rem;
+    color: var(--txt-secondary);
+  }
+  .table-title{
+    text-align: left;
+  }
+}
+
+/* ---------- PDF icon cell ---------- */
+.nl-pdf-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 0.5rem;
+  background: #fee2e2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ---------- Filename truncation ---------- */
+.nl-filename {
+  display: block;
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.82rem;
+  color: var(--txt-secondary);
+}
+
+/* ---------- Existing file row (edit modal) ---------- */
+.nl-existing-file {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0.5rem 0.75rem;
+  background: var(--bg-table-head);
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  margin-bottom: 0.5rem;
+  font-size: 0.85rem;
+  color: var(--txt-primary);
+  overflow: hidden;
+}
+
+.nl-view-link {
+  margin-left: auto;
+  font-size: 0.8rem;
+  color: var(--badge-blue-c, #2563eb);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.nl-view-link:hover {
+  text-decoration: underline;
+}
+
+.nl-file-hint {
+  margin: 0.25rem 0 0;
+  font-size: 0.78rem;
+  color: var(--txt-secondary);
+}
+
+/* ---------- View modal - PDF card ---------- */
+.nl-view-pdf-card {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  background: var(--bg-table-head);
+  border: 1px solid var(--border);
+  border-radius: 0.875rem;
+  padding: 1.25rem;
+  margin-bottom: 1rem;
+}
+
+.nl-view-pdf-icon {
+  flex-shrink: 0;
+  width: 60px;
+  height: 60px;
+  border-radius: 0.75rem;
+  background: #fee2e2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.nl-view-pdf-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.nl-view-pdf-name {
+  font-weight: 700;
+  font-size: 1rem;
+  color: var(--txt-primary);
+  margin: 0 0 0.2rem;
+}
+
+.nl-view-pdf-file {
+  font-size: 0.8rem;
+  color: var(--txt-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  margin: 0 0 0.2rem;
+}
+
+.nl-view-pdf-date {
+  font-size: 0.78rem;
+  color: var(--txt-secondary);
+  margin: 0;
+}
+
+/* ---------- View modal - action buttons row ---------- */
+.nl-view-actions {
+  display: flex;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+  flex-wrap: wrap;
+}
+
+/* ---------- Send Email confirmation dialog ---------- */
+.nl-confirm-modal {
+  max-width: 440px;
+}
+
+.nl-confirm-text {
+  margin: 0 0 0.25rem;
+  font-size: 0.92rem;
+  line-height: 1.6;
+  color: var(--txt-primary);
+}
+
+.btn-sm {
+  padding: 0.3rem 0.65rem;
+  font-size: 0.78rem;
+}
+
+/* ---------- Send Email modal ---------- */
+.nl-send-modal {
+  max-width: 560px;
+  width: 100%;
+}
+
+.nl-recipient-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  margin-top: 0.25rem;
+}
+
+.nl-radio-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.88rem;
+  color: var(--txt-primary);
+  cursor: pointer;
+}
+
+/* ---------- Member summary stats bar ---------- */
+.nl-member-summary {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.6rem;
+  margin: 0.25rem 0 1rem;
+}
+
+.nl-member-summary > div {
+  background: var(--bg-table-head);
+  border: 1px solid var(--border);
+  border-radius: 0.625rem;
+  padding: 0.6rem 0.5rem;
+  text-align: center;
+}
+
+.nl-member-summary strong {
+  display: block;
+  font-size: 1.05rem;
+  color: var(--txt-primary);
+  line-height: 1.2;
+}
+
+.nl-member-summary span {
+  font-size: 0.7rem;
+  color: var(--txt-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.nl-member-summary .nl-summary-warn strong {
+  color: #b45309;
+}
+
+/* ---------- Select all / deselect all row ---------- */
+.nl-select-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.5rem 0;
+}
+
+.nl-select-count {
+  margin-left: auto;
+  font-size: 0.8rem;
+  color: var(--txt-secondary);
+  white-space: nowrap;
+}
+
+/* ---------- Member list ---------- */
+.nl-member-list {
+  margin-top: 0.5rem;
+  max-height: 260px;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: 0.625rem;
+  background: var(--bg-card);
+}
+
+.nl-member-list-empty,
+.nl-member-list-loading {
+  padding: 1rem;
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--txt-secondary);
+}
+
+.nl-member-row {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1.3fr);
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.55rem 0.75rem;
+  border-top: 1px solid var(--border);
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+
+.nl-member-row:first-child {
+  border-top: none;
+}
+
+.nl-member-row:hover {
+  background: var(--bg-table-head);
+}
+
+.nl-member-row-disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.nl-member-row-disabled:hover {
+  background: transparent;
+}
+
+.nl-member-name {
+  font-weight: 600;
+  color: var(--txt-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nl-member-meta,
+.nl-member-email {
+  color: var(--txt-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nl-no-email {
+  color: #b45309;
+  font-style: normal;
+  font-size: 0.78rem;
+}
+
+/* ---------- Email content / preview ---------- */
+.nl-preview-toggle {
+  background: none;
+  border: none;
+  color: var(--badge-blue-c, #2563eb);
+  font-size: 0.85rem;
+  cursor: pointer;
+  padding: 0.25rem 0;
+  text-align: left;
+  margin-bottom: 0.5rem;
+}
+
+.nl-email-preview {
+  background: var(--bg-table-head);
+  border: 1px solid var(--border);
+  border-radius: 0.625rem;
+  padding: 1rem;
+  margin-bottom: 1rem;
+}
+
+.nl-preview-subject {
+  font-weight: 700;
+  margin: 0 0 0.5rem;
+  color: var(--txt-primary);
+}
+
+.nl-preview-body {
+  font-size: 0.85rem;
+  color: var(--txt-primary);
+  line-height: 1.6;
+  margin: 0;
+}
+
+.nl-preview-btn {
+  display: inline-block;
+  background: #dc2626;
+  color: #fff;
+  padding: 0.4rem 1rem;
+  border-radius: 0.4rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+/* ---------- Post-send summary ---------- */
+.nl-send-summary p {
+  margin: 0 0 0.5rem;
+  color: var(--txt-primary);
+}
+
+.nl-send-skipped {
+  color: #b45309;
+}
+
+/* ---------- Responsive: narrow modal ---------- */
+@media (max-width: 560px) {
+  .nl-member-summary {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.4rem;
+  }
+
+  .nl-member-summary strong {
+    font-size: 0.9rem;
+  }
+
+  .nl-member-row {
+    grid-template-columns: 18px 1fr;
+    grid-template-areas:
+      "check name"
+      "check meta"
+      "check email";
+    row-gap: 0.15rem;
+  }
+
+  .nl-member-row input { grid-area: check; align-self: start; margin-top: 0.15rem; }
+  .nl-member-row .nl-member-name  { grid-area: name; white-space: normal; }
+  .nl-member-row .nl-member-meta { grid-area: meta; font-size: 0.76rem; }
+  .nl-member-row .nl-member-email { grid-area: email; font-size: 0.76rem; }
+
+  .nl-select-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .nl-select-count {
+    margin-left: 0;
+  }
+}
+.nl-history-modal {
+  max-width: 640px;
+}
+
+.nl-history-summary {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.nl-history-summary > div {
+  background: var(--bg-table-head);
+  border: 1px solid var(--border);
+  border-radius: 0.625rem;
+  padding: 0.75rem;
+  text-align: center;
+}
+
+.nl-history-summary strong {
+  display: block;
+  font-size: 1.1rem;
+  color: var(--txt-primary);
+}
+
+.nl-history-summary span {
+  font-size: 0.75rem;
+  color: var(--txt-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.nl-history-table-wrap {
+  max-height: 320px;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: 0.625rem;
+}
+
+.nl-history-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+
+.nl-history-table th {
+  position: sticky;
+  top: 0;
+  text-align: left;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  color: var(--txt-secondary);
+  background: var(--bg-table-head);
+  padding: 0.6rem 0.85rem;
+}
+
+.nl-history-table td {
+  padding: 0.55rem 0.85rem;
+  border-top: 1px solid var(--border);
+  vertical-align: top;
+}
+
+.nl-history-error {
+  font-size: 0.72rem;
+  color: #dc2626;
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

@@ -1,0 +1,561 @@
+/* src/front/auth/styles/auth.css */
+
+/* ── Shared Auth Styles ────────────────────────────────────────────── */
+.member-auth-page,
+.member-register-page {
+  min-height: 100vh;
+  padding-top: 80px;
+  background: linear-gradient(135deg, #f5f7fa 0%, #e8edf0 100%);
+}
+
+.auth-container,
+.register-container {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 40px 20px 60px;
+}
+
+.auth-card,
+.register-card {
+  background: #ffffff;
+  border-radius: 24px;
+  padding: 40px 36px;
+  box-shadow: 0 8px 40px rgba(15, 42, 30, 0.08);
+  border: 1px solid rgba(15, 42, 30, 0.06);
+}
+
+/* ── Headers ────────────────────────────────────────────────────────── */
+.auth-header,
+.register-header {
+  text-align: center;
+  margin-bottom: 32px;
+}
+
+.auth-title,
+.register-title {
+  font-family: 'Ubuntu Sans', sans-serif;
+  font-size: 28px;
+  font-weight: 700;
+  color: #0f1f17;
+  letter-spacing: -0.5px;
+  margin-bottom: 8px;
+}
+
+.auth-subtitle,
+.register-subtitle {
+  font-family: 'Ubuntu Sans', sans-serif;
+  font-size: 15px;
+  color: #6b7a73;
+  line-height: 1.6;
+}
+
+/* ── Step Indicator ─────────────────────────────────────────────────── */
+.step-indicator {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 32px;
+  gap: 0;
+}
+
+.step-dot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.step-dot span {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Ubuntu Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  background: #e8edf0;
+  color: #6b7a73;
+  transition: all 0.3s ease;
+}
+
+.step-dot.active span {
+  background: #b45f06;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(180, 95, 6, 0.25);
+}
+
+.step-dot label {
+  font-family: 'Ubuntu Sans', sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  color: #6b7a73;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.step-dot.active label {
+  color: #b45f06;
+}
+
+.step-line {
+  width: 48px;
+  height: 2px;
+  background: #dce3e0;
+  flex-shrink: 0;
+  transition: background 0.3s ease;
+}
+
+.step-line.active {
+  background: #b45f06;
+}
+
+/* ── Form Elements ──────────────────────────────────────────────────── */
+.auth-form,
+.register-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.step-content {
+  animation: fadeUp 0.3s ease;
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.step-title {
+  font-family: 'Ubuntu Sans', sans-serif;
+  font-size: 18px;
+  font-weight: 600;
+  color: #0f1f17;
+  margin-bottom: 20px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid #f0f3f2;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.form-group.full-width {
+  grid-column: 1 / -1;
+}
+
+.form-group label {
+  font-family: 'Ubuntu Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  color: #1a2e26;
+}
+
+.form-group label .required {
+  color: #dc3545;
+  margin-left: 2px;
+}
+
+.form-group label .optional {
+  color: #6b7a73;
+  font-weight: 400;
+  font-size: 12px;
+}
+
+.form-group input,
+.form-group select {
+  padding: 10px 14px;
+  border: 1.5px solid #dce3e0;
+  border-radius: 10px;
+  font-family: 'Ubuntu Sans', sans-serif;
+  font-size: 14px;
+  color: #0f1f17;
+  background: #fafbfb;
+  transition: all 0.2s ease;
+  width: 100%;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+  outline: none;
+  border-color: #b45f06;
+  background: #ffffff;
+  box-shadow: 0 0 0 4px rgba(180, 95, 6, 0.08);
+}
+
+.form-group input.error,
+.form-group select.error {
+  border-color: #dc3545;
+  background: #fff5f5;
+}
+
+.form-group input:disabled,
+.form-group select:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.field-error {
+  font-family: 'Ubuntu Sans', sans-serif;
+  font-size: 12px;
+  color: #dc3545;
+  margin-top: 2px;
+}
+
+/* ── Password Field ────────────────────────────────────────────────── */
+.password-wrapper,
+.input-wrapper {
+  position: relative;
+}
+
+.password-toggle {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 18px;
+  padding: 4px;
+  color: #6b7a73;
+  transition: color 0.2s;
+}
+
+.password-toggle:hover {
+  color: #0f1f17;
+}
+
+.password-hint {
+  font-size: 12px;
+  color: #6b7a73;
+  margin-top: 4px;
+}
+
+/* ── Auth Options ──────────────────────────────────────────────────── */
+.auth-options {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 4px 0 8px;
+}
+
+.checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: 'Ubuntu Sans', sans-serif;
+  font-size: 13px;
+  color: #475a52;
+  cursor: pointer;
+}
+
+.checkbox-label input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: #b45f06;
+  cursor: pointer;
+}
+
+.forgot-link {
+  font-family: 'Ubuntu Sans', sans-serif;
+  font-size: 13px;
+  color: #b45f06;
+  text-decoration: none;
+  font-weight: 500;
+  transition: color 0.2s;
+}
+
+.forgot-link:hover {
+  color: #8e4a05;
+  text-decoration: underline;
+}
+
+/* ── Buttons ────────────────────────────────────────────────────────── */
+.auth-submit-btn,
+.btn-next,
+.btn-prev,
+.btn-submit {
+  padding: 12px 24px;
+  border: none;
+  border-radius: 12px;
+  font-family: 'Ubuntu Sans', sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+}
+
+.auth-submit-btn,
+.btn-submit {
+  width: 100%;
+  background: #b45f06;
+  color: #ffffff;
+  box-shadow: 0 4px 16px rgba(180, 95, 6, 0.2);
+}
+
+.auth-submit-btn:hover:not(:disabled),
+.btn-submit:hover:not(:disabled) {
+  background: #8e4a05;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 24px rgba(180, 95, 6, 0.3);
+}
+
+.auth-submit-btn:disabled,
+.btn-submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.btn-next {
+  background: #b45f06;
+  color: #ffffff;
+  padding: 12px 32px;
+  margin-left: auto;
+}
+
+.btn-next:hover:not(:disabled) {
+  background: #8e4a05;
+  transform: translateY(-1px);
+}
+
+.btn-prev {
+  background: #f0f3f2;
+  color: #475a52;
+}
+
+.btn-prev:hover:not(:disabled) {
+  background: #e0e5e3;
+}
+
+.step-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid #f0f3f2;
+}
+
+/* ── Error Messages ────────────────────────────────────────────────── */
+.auth-error,
+.register-error {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: #fff5f5;
+  border: 1px solid #f5c6cb;
+  color: #dc3545;
+  font-family: 'Ubuntu Sans', sans-serif;
+  font-size: 14px;
+  margin-bottom: 16px;
+}
+
+/* ── Footer Links ──────────────────────────────────────────────────── */
+.auth-footer,
+.register-footer {
+  margin-top: 24px;
+  text-align: center;
+  padding-top: 16px;
+  border-top: 1px solid #f0f3f2;
+}
+
+.auth-footer p,
+.register-footer p {
+  font-family: 'Ubuntu Sans', sans-serif;
+  font-size: 14px;
+  color: #475a52;
+}
+
+.auth-link {
+  color: #b45f06;
+  font-weight: 600;
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.auth-link:hover {
+  color: #8e4a05;
+  text-decoration: underline;
+}
+
+/* ── Features Section ──────────────────────────────────────────────── */
+.auth-features {
+  margin-top: 32px;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 16px;
+}
+
+.feature-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+  background: rgba(255, 255, 255, 0.6);
+  border-radius: 12px;
+  border: 1px solid rgba(15, 42, 30, 0.06);
+  font-family: 'Ubuntu Sans', sans-serif;
+  font-size: 13px;
+  color: #1a2e26;
+}
+
+.feature-item svg {
+  flex-shrink: 0;
+  color: #b45f06;
+}
+
+/* ── Social Section ────────────────────────────────────────────────── */
+.social-section {
+  margin-top: 8px;
+  padding: 16px;
+  background: #fafbfb;
+  border-radius: 12px;
+  border: 1px solid #f0f3f2;
+}
+
+.social-title {
+  font-family: 'Ubuntu Sans', sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  color: #0f1f17;
+  margin-bottom: 4px;
+}
+
+.social-subtitle {
+  font-family: 'Ubuntu Sans', sans-serif;
+  font-size: 13px;
+  color: #6b7a73;
+  margin-bottom: 12px;
+}
+
+/* ── Terms Section ──────────────────────────────────────────────────── */
+.terms-section {
+  margin: 8px 0 4px;
+}
+
+.terms-checkbox {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-family: 'Ubuntu Sans', sans-serif;
+  font-size: 13px;
+  color: #475a52;
+  cursor: pointer;
+}
+
+.terms-checkbox input[type="checkbox"] {
+  margin-top: 2px;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  accent-color: #b45f06;
+  cursor: pointer;
+}
+
+.terms-checkbox input[type="checkbox"].error {
+  outline: 2px solid #dc3545;
+}
+
+.terms-checkbox a {
+  color: #b45f06;
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.terms-checkbox a:hover {
+  text-decoration: underline;
+}
+
+/* ── Spinner ────────────────────────────────────────────────────────── */
+.spinner {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-radius: 50%;
+  border-top-color: #ffffff;
+  animation: spin 0.6s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ── Responsive ────────────────────────────────────────────────────── */
+@media (max-width: 768px) {
+  .auth-card,
+  .register-card {
+    padding: 24px 20px;
+  }
+
+  .form-row {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .step-actions {
+    flex-direction: column;
+  }
+
+  .step-actions button {
+    width: 100%;
+  }
+
+  .auth-features {
+    grid-template-columns: 1fr;
+  }
+
+  .step-indicator {
+    gap: 0;
+  }
+
+  .step-line {
+    width: 24px;
+  }
+
+  .auth-options {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+}
+
+@media (max-width: 480px) {
+  .auth-title,
+  .register-title {
+    font-size: 22px;
+  }
+
+  .auth-container,
+  .register-container {
+    padding: 20px 12px 40px;
+  }
+}

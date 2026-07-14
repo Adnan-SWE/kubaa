@@ -1,0 +1,552 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   DashboardPage.css  —  Project Analytics Dashboard
+   Scoped: .dp-* (page), .sc-* (stat card), .pa-* (project analytics)
+   Theme tokens: var(--txt-primary), var(--txt-muted), var(--bg-card),
+                 var(--bg-secondary), var(--border)
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── Box-sizing guard ───────────────────────────────────────────────────────── */
+.dp-page *,
+.dp-page *::before,
+.dp-page *::after {
+  box-sizing: border-box;
+}
+
+/* ── Page shell ─────────────────────────────────────────────────────────────── */
+.dp-page {
+  width: 100%;
+  max-width: 1400px;
+  overflow-x: hidden;
+}
+
+/* ── Header ─────────────────────────────────────────────────────────────────── */
+.dp-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 2rem;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.dp-header-text { min-width: 0; flex: 1 1 0; }
+
+.dp-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--txt-primary, #111827);
+  margin: 0 0 0.25rem;
+  letter-spacing: -0.025em;
+  overflow-wrap: break-word;
+}
+
+.dp-subtitle {
+  font-size: 0.875rem;
+  color: var(--txt-muted, #6b7280);
+  margin: 0;
+}
+
+.dp-subtitle strong { color: var(--txt-primary, #111827); font-weight: 600; }
+
+.dp-header-badge {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--txt-muted, #6b7280);
+  background: var(--bg-secondary, #f9fafb);
+  border: 1px solid var(--border, #e5e7eb);
+  border-radius: 9999px;
+  padding: 0.3rem 0.75rem;
+  white-space: nowrap;
+  flex-shrink: 0;
+  align-self: flex-start;
+}
+
+.dp-live-dot {
+  display: inline-block;
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: #22c55e;
+  animation: dp-pulse 2s cubic-bezier(0.4,0,0.6,1) infinite;
+  flex-shrink: 0;
+}
+
+@keyframes dp-pulse {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.4; }
+}
+
+/* ── Section wrapper ────────────────────────────────────────────────────────── */
+.dp-section {
+  margin-bottom: 1.75rem;
+  min-width: 0;
+  width: 100%;
+}
+
+.dp-section-label {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--txt-muted, #9ca3af);
+  margin-bottom: 0.75rem;
+  padding-left: 0.125rem;
+}
+
+/* ── KPI grid ───────────────────────────────────────────────────────────────── */
+.dp-grid {
+  display: grid;
+  gap: 1rem;
+  width: 100%;
+  min-width: 0;
+}
+
+.dp-grid--kpi {
+  grid-template-columns: repeat(auto-fill, minmax(min(190px, 100%), 1fr));
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   STATS CARD  (.sc-*)
+   ═══════════════════════════════════════════════════════════════════════════ */
+.sc-card {
+  position: relative;
+  background: var(--bg-card, #ffffff);
+  border: 1px solid var(--border, #e5e7eb);
+  border-radius: 0.875rem;
+  padding: 1.25rem 1.25rem 1.1rem;
+  overflow: hidden;
+  min-width: 0;
+  width: 100%;
+  transition: box-shadow 0.18s ease, transform 0.18s ease, border-color 0.18s ease;
+  will-change: transform;
+  cursor: default;
+}
+
+.sc-card:hover,
+.sc-card--hovered {
+  box-shadow: 0 4px 6px -1px rgba(0,0,0,0.06), 0 10px 24px -4px rgba(0,0,0,0.08);
+  transform: translateY(-2px);
+  border-color: var(--sc-accent, #6366f1);
+}
+
+.sc-accent-bar {
+  position: absolute;
+  top: 0; left: 0;
+  width: 3px; height: 100%;
+  background: var(--sc-accent, #6366f1);
+  border-radius: 3px 0 0 3px;
+  opacity: 0.65;
+  transition: opacity 0.18s ease;
+  pointer-events: none;
+}
+
+.sc-card:hover .sc-accent-bar,
+.sc-card--hovered .sc-accent-bar { opacity: 1; }
+
+.sc-inner {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.875rem;
+  min-width: 0;
+  width: 100%;
+}
+
+.sc-icon-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 44px; height: 44px; min-width: 44px;
+  border-radius: 0.75rem;
+  background: var(--sc-accent-bg, rgba(99,102,241,0.08));
+  color: var(--sc-accent, #6366f1);
+  transition: background 0.18s ease;
+}
+
+.sc-card:hover .sc-icon-wrap { background: var(--sc-accent-bg, rgba(99,102,241,0.14)); }
+
+.sc-body {
+  flex: 1 1 0%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  overflow: hidden;
+}
+
+.sc-label {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--txt-muted, #6b7280);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sc-value-row {
+  display: flex;
+  align-items: baseline;
+  gap: 0.375rem;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.sc-value {
+  font-size: 1.65rem;
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--txt-primary, #111827);
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: break-word;
+  word-break: break-word;
+  min-width: 0;
+}
+
+.sc-subtitle {
+  font-size: 0.7rem;
+  color: var(--txt-muted, #9ca3af);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Skeleton */
+.sc-card--skeleton {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  padding: 1.25rem;
+  pointer-events: none;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.sc-card--skeleton .sc-body { gap: 0.5rem; min-width: 0; flex: 1 1 0%; overflow: hidden; }
+
+@keyframes sc-shimmer {
+  0%   { background-position: -400px 0; }
+  100% { background-position:  400px 0; }
+}
+
+.sc-skeleton {
+  border-radius: 0.375rem;
+  background: linear-gradient(90deg,
+    var(--bg-secondary, #f3f4f6) 25%,
+    var(--bg-hover,     #e5e7eb) 50%,
+    var(--bg-secondary, #f3f4f6) 75%
+  );
+  background-size: 800px 100%;
+  animation: sc-shimmer 1.4s ease-in-out infinite;
+  max-width: 100%;
+}
+
+.sc-skeleton--icon  { width: 44px; height: 44px; border-radius: 0.75rem; flex-shrink: 0; min-width: 44px; }
+.sc-skeleton--label { width: 65%; height: 11px; }
+.sc-skeleton--value { width: 45%; height: 28px; }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   PROJECT ANALYTICS PANELS  (.pa-*)
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* Two-column chart layout */
+.pa-charts-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.25rem;
+  width: 100%;
+  min-width: 0;
+}
+
+/* Panel card */
+.pa-panel {
+  background: var(--bg-card, #ffffff);
+  border: 1px solid var(--border, #e5e7eb);
+  border-radius: 1rem;
+  padding: 1.5rem;
+  min-width: 0;
+  overflow: hidden;
+  /* Flex column so the chart body stretches to fill equal grid height */
+  display: flex;
+  flex-direction: column;
+}
+
+.pa-panel--full {
+  grid-column: 1 / -1;
+}
+
+.pa-panel-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+  /* Header is fixed height — does not grow */
+  flex-shrink: 0;
+}
+
+.pa-panel-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--txt-primary, #111827);
+  margin: 0 0 0.2rem;
+  letter-spacing: -0.01em;
+}
+
+.pa-panel-subtitle {
+  font-size: 0.75rem;
+  color: var(--txt-muted, #9ca3af);
+  margin: 0;
+}
+
+/* Pill group (legend / filter) */
+.pa-pill-group {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.pa-pill {
+  font-size: 0.68rem;
+  font-weight: 600;
+  padding: 0.22rem 0.65rem;
+  border-radius: 9999px;
+  border: 1px solid var(--border, #e5e7eb);
+  background: var(--bg-secondary, #f9fafb);
+  color: var(--txt-muted, #6b7280);
+  cursor: pointer;
+  transition: background 0.14s, border-color 0.14s, color 0.14s;
+  white-space: nowrap;
+  user-select: none;
+}
+
+.pa-pill:hover { background: var(--bg-hover, #f3f4f6); }
+
+.pa-pill--active {
+  background: #eef2ff;
+  border-color: #6366f1;
+  color: #4f46e5;
+}
+
+/* Chart canvas wrapper — grows to fill remaining panel height */
+.pa-chart-wrap {
+  position: relative;
+  width: 100%;
+  flex: 1 1 0%;          /* stretches to fill space left after the panel header */
+  min-height: 200px;     /* floor so it never collapses smaller than the bar chart needs */
+  display: flex;
+  flex-direction: column;
+}
+
+/* SVG fills container */
+.pa-chart-wrap svg {
+  width: 100%;
+  height: 100%;          /* SVG expands to fill the flex-grown wrapper */
+  display: block;
+}
+
+/* ── Bar chart bars ────────────────────────────────────────────────────────── */
+.pa-bar {
+  transition: opacity 0.15s ease;
+  cursor: default;
+}
+.pa-bar:hover { opacity: 0.8; }
+
+/* ── Axis labels ────────────────────────────────────────────────────────────── */
+.pa-axis-label {
+  font-size: 0.68rem;
+  fill: var(--txt-muted, #9ca3af);
+  font-family: inherit;
+}
+
+/* ── Donut chart ─────────────────────────────────────────────────────────────── */
+.pa-donut-wrap {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+  /* Fill remaining panel height so donut+legend stay vertically centred */
+  flex: 1 1 0%;
+  align-content: center;
+}
+
+.pa-donut-svg {
+  flex-shrink: 0;
+  width: 180px;
+  height: 180px;
+}
+
+.pa-donut-legend {
+  flex: 1 1 160px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.pa-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 0.78rem;
+  color: var(--txt-primary, #374151);
+  min-width: 0;
+}
+
+.pa-legend-dot {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.pa-legend-name {
+  flex: 1 1 0%;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pa-legend-count {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--txt-primary, #111827);
+  flex-shrink: 0;
+}
+
+.pa-legend-pct {
+  font-size: 0.68rem;
+  color: var(--txt-muted, #9ca3af);
+  flex-shrink: 0;
+}
+
+/* ── Empty / error state ─────────────────────────────────────────────────────── */
+.pa-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 2.5rem 1rem;
+  color: var(--txt-muted, #9ca3af);
+  font-size: 0.82rem;
+  text-align: center;
+}
+
+.pa-empty svg { opacity: 0.35; }
+
+/* ── Chart skeleton ────────────────────────────────────────────────────────── */
+.pa-chart-skeleton {
+  border-radius: 0.5rem;
+  background: linear-gradient(90deg,
+    var(--bg-secondary, #f3f4f6) 25%,
+    var(--bg-hover,     #e5e7eb) 50%,
+    var(--bg-secondary, #f3f4f6) 75%
+  );
+  background-size: 800px 100%;
+  animation: sc-shimmer 1.4s ease-in-out infinite;
+}
+
+/* ── Tooltip ────────────────────────────────────────────────────────────────── */
+.pa-tooltip {
+  position: fixed;
+  pointer-events: none;
+  background: var(--bg-card, #1f2937);
+  color: #f9fafb;
+  border-radius: 0.5rem;
+  padding: 0.45rem 0.7rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+  z-index: 9999;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.18);
+  transform: translate(-50%, -100%);
+  margin-top: -8px;
+  transition: opacity 0.1s;
+}
+
+/* ── Footer hint ────────────────────────────────────────────────────────────── */
+.dp-footer-hint {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8rem;
+  color: var(--txt-muted, #9ca3af);
+  background: var(--bg-secondary, #f9fafb);
+  border: 1px solid var(--border, #e5e7eb);
+  border-radius: 0.625rem;
+  padding: 0.75rem 1rem;
+  margin-top: 0.5rem;
+  flex-wrap: wrap;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.dp-footer-hint svg { flex-shrink: 0; }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   RESPONSIVE
+   ═══════════════════════════════════════════════════════════════════════════ */
+@media (max-width: 900px) {
+  .pa-charts-grid {
+    grid-template-columns: 1fr;
+  }
+  .pa-panel--full {
+    grid-column: 1;
+  }
+  /* On single-column layout each panel is its own row so natural height is fine.
+     Give the bar chart wrap a concrete min-height so it doesn't collapse. */
+  .pa-chart-wrap {
+    min-height: 220px;
+  }
+}
+
+/* Tablet tier — bridges the desktop panel padding down to the phone values
+   below instead of jumping straight from 1.5rem to 1.1rem. */
+@media (max-width: 768px) {
+  .dp-page        { padding: 1rem; }
+  .pa-panel       { padding: 1.25rem; }
+  .pa-panel-header { margin-bottom: 1.25rem; }
+  .dp-section     { margin-bottom: 1.5rem; }
+}
+
+@media (max-width: 600px) {
+  .dp-page     { padding: 0.875rem; }
+  .dp-grid     { gap: 0.75rem; }
+  .pa-panel    { padding: 1.1rem; }
+  .sc-value    { font-size: 1.4rem; }
+  .sc-icon-wrap { width: 38px; height: 38px; min-width: 38px; }
+  .sc-card     { padding: 1rem; }
+  .pa-donut-svg { width: 150px; height: 150px; }
+  .pa-charts-grid { gap: 0.875rem; }
+  .pa-chart-wrap  { min-height: 180px; }
+}
+
+@media (max-width: 420px) {
+  .dp-page  { padding: 0.625rem; }
+  .dp-grid  { gap: 0.5rem; }
+  .sc-value { font-size: 1.25rem; }
+  .sc-icon-wrap { width: 34px; height: 34px; min-width: 34px; }
+  .sc-card  { padding: 0.875rem; }
+  /* Adaptive instead of a hard 2-up: lets cards drop to a single full-width
+     column on very narrow phones instead of squeezing icon+value together. */
+  .dp-grid--kpi { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+  .dp-title { font-size: 1.3rem; }
+  .pa-donut-wrap { flex-direction: column; align-items: flex-start; }
+  .pa-donut-svg  { width: 130px; height: 130px; }
+  .pa-chart-wrap { min-height: 160px; }
+}
+
+/* ── Reduced motion ─────────────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .sc-card, .sc-accent-bar, .sc-icon-wrap, .pa-bar { transition: none; }
+  .sc-card:hover, .sc-card--hovered { transform: none; }
+  .sc-skeleton, .dp-live-dot, .pa-chart-skeleton { animation: none; }
+}

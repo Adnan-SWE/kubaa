@@ -1,0 +1,229 @@
+/* ═══════════════════════════════════════════════════
+   TeamCategory Module — CSS
+   All classes prefixed with .tc- to avoid conflicts
+   ═══════════════════════════════════════════════════ */
+
+/* ─── Page ──────────────────────────────────────────────────────────────── */
+.tc-page {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* ─── Header ────────────────────────────────────────────────────────────── */
+.tc-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.tc-header h2 {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--color-text);
+  margin: 0 0 4px;
+}
+.tc-subtitle {
+  font-size: 13px;
+  color: var(--color-text-muted);
+  margin: 0;
+}
+
+/* ─── Card ──────────────────────────────────────────────────────────────── */
+.tc-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+/* ─── Search bar ────────────────────────────────────────────────────────── */
+.tc-search-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--color-border);
+  flex-wrap: wrap;
+}
+.tc-search-wrapper {
+  position: relative;
+  flex: 1;
+  max-width: 360px;
+}
+.tc-search-icon {
+  position: absolute;
+  left: 11px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 13px;
+  pointer-events: none;
+}
+.tc-search-input {
+  width: 100%;
+  padding: 8px 12px 8px 34px;
+  background: var(--color-background, var(--bg-input));
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  font-size: 13px;
+  box-sizing: border-box;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.tc-search-input:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 15%, transparent);
+}
+.tc-count {
+  font-size: 12px;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+/* ─── Table ─────────────────────────────────────────────────────────────── */
+.tc-table-wrap { overflow-x: auto; }
+.tc-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.tc-table thead th {
+  background: var(--color-background, var(--bg-input));
+  padding: 10px 16px;
+  text-align: left;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--color-text-muted);
+  border-bottom: 1px solid var(--color-border);
+  white-space: nowrap;
+}
+.tc-table tbody td {
+  padding: 13px 16px;
+  border-bottom: 1px solid var(--color-border);
+  vertical-align: middle;
+  color: var(--color-text);
+}
+.tc-table tbody tr:last-child td { border-bottom: none; }
+.tc-row:hover { background: color-mix(in srgb, var(--color-primary) 3%, transparent); }
+
+.tc-serial { color: var(--color-text-muted); font-size: 12px; width: 40px; }
+.tc-date   { white-space: nowrap; color: var(--color-text-muted); font-size: 12px; }
+.tc-muted  { color: var(--color-text-muted); font-size: 12px; }
+
+/*
+  FIX 2: Removed .tc-name-cell, .tc-name-icon (first-letter avatar) rules.
+  .tc-name now stands alone as a plain text element.
+*/
+.tc-name {
+  font-weight: 500;
+  color: var(--color-text);
+}
+
+/* ─── Badge ─────────────────────────────────────────────────────────────── */
+.tc-badge {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 500;
+  background: color-mix(in srgb, var(--color-primary) 10%, transparent);
+  color: var(--color-primary);
+}
+
+/* ─── Actions ───────────────────────────────────────────────────────────── */
+.tc-actions { display: flex; gap: 6px; flex-wrap: nowrap; }
+
+/*
+  FIX 3: tc-btn-* kept for backwards compat but actions now use global
+  .btn .btn-outline/.btn-danger/.btn-sm from Team.css global classes.
+  The tc-btn-primary below is kept for the page-header "+ New Category" button.
+*/
+.tc-btn-primary {
+  background: var(--color-primary);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 9px 18px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.15s, transform 0.1s;
+  white-space: nowrap;
+}
+.tc-btn-primary:hover:not(:disabled) { opacity: 0.9; transform: translateY(-1px); }
+.tc-btn-primary:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+
+/* ─── Form inputs (used inside modal-body which now uses Team modal classes) */
+.tc-input {
+  padding: 9px 12px;
+  background: var(--color-background, var(--bg-input));
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  font-size: 13px;
+  transition: border-color 0.15s, box-shadow 0.15s;
+  width: 100%;
+  box-sizing: border-box;
+}
+.tc-input:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 15%, transparent);
+}
+.tc-input--error { border-color: #ef4444; }
+.tc-input--error:focus { box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.15); }
+
+.tc-hint {
+  font-size: 11px;
+  color: var(--color-text-muted);
+  line-height: 1.4;
+}
+
+/* ─── States ────────────────────────────────────────────────────────────── */
+.tc-state-cell { text-align: center; padding: 52px 16px !important; }
+.tc-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  color: var(--color-text-muted);
+  font-size: 13px;
+}
+.tc-spinner {
+  width: 28px;
+  height: 28px;
+  border: 3px solid var(--color-border);
+  border-top-color: var(--color-primary);
+  border-radius: 50%;
+  animation: tc-spin 0.8s linear infinite;
+}
+@keyframes tc-spin { to { transform: rotate(360deg); } }
+
+.tc-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  color: var(--color-text-muted);
+}
+.tc-empty-icon { font-size: 40px; opacity: 0.45; }
+.tc-empty p { font-size: 13px; margin: 0; }
+
+/*
+  FIX 1: Removed .tc-overlay and .tc-modal rules.
+  The modal now uses .modal-overlay and .modal-card from Team.css,
+  which carries the correct backdrop blur, bg-card background,
+  border-radius 1rem, shadow, and z-index 1000.
+*/
+
+/* ─── Responsive ────────────────────────────────────────────────────────── */
+@media (max-width: 600px) {
+  .tc-header { flex-direction: column; align-items: stretch; }
+  .tc-search-bar { flex-direction: column; align-items: stretch; }
+  .tc-search-wrapper { max-width: 100%; }
+}
