@@ -10,11 +10,14 @@ use App\Models\MemberLog;
 use App\Models\MemberPublication;
 use App\Models\MembershipStatus;
 use App\Models\MemberPasswordReset;
+use App\Models\MemberLoginOtp;
+use App\Models\MemberLoginHistory;
 use App\Models\User;
 use App\Mail\MemberPasswordResetMail;
 use App\Mail\MemberRegistrationAdminMail;
 use App\Mail\MemberRegistrationMemberMail;
 use App\Services\NotificationService;
+use App\Services\MemberOtpService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -260,7 +263,7 @@ class MemberAuthController extends Controller
         }
     }
 
-    public function login(Request $request)
+    public function login(Request $request, MemberOtpService $otpService)
     {
         $validator = Validator::make($request->all(), [
             'login' => 'required|string', // Student ID or Email
@@ -282,6 +285,8 @@ class MemberAuthController extends Controller
                         ->first();
 
         if (!$member) {
+            $this->logLoginHistory(null, $request, MemberLoginHistory::STATUS_FAILED, 'Invalid credentials');
+
             return response()->json([
                 'success' => false,
                 'message' => 'Invalid credentials'
@@ -292,6 +297,8 @@ class MemberAuthController extends Controller
 
         // Check if member is approved
         if (!$member->member_approved) {
+            $this->logLoginHistory($member->member_id, $request, MemberLoginHistory::STATUS_FAILED, 'Pending approval');
+
             return response()->json([
                 'success' => false,
                 'message' => 'Your account is pending approval. Please wait for admin approval.',
@@ -301,6 +308,8 @@ class MemberAuthController extends Controller
 
         // Check if member is blocked
         if ($member->member_blocked) {
+            $this->logLoginHistory($member->member_id, $request, MemberLoginHistory::STATUS_FAILED, 'Account blocked');
+
             return response()->json([
                 'success' => false,
                 'message' => 'Your account has been blocked. Please contact the administrator.',
@@ -310,6 +319,8 @@ class MemberAuthController extends Controller
 
         // Check if member is active
         if (!$member->member_activestatus) {
+            $this->logLoginHistory($member->member_id, $request, MemberLoginHistory::STATUS_FAILED, 'Account inactive');
+
             return response()->json([
                 'success' => false,
                 'message' => 'Your account is inactive. Please contact the administrator.',
@@ -320,12 +331,197 @@ class MemberAuthController extends Controller
         // ─── Validate Password ──────────────────────────────────────────────
 
         if (!$this->validatePassword($request->password, $member)) {
+            $this->logLoginHistory($member->member_id, $request, MemberLoginHistory::STATUS_FAILED, 'Invalid credentials');
+
             return response()->json([
                 'success' => false,
                 'message' => 'Invalid credentials'
             ], 401);
         }
 
+        // ─── Credentials Valid: Dispatch OTP Instead Of Issuing A Token ────
+        // The Sanctum token is only created once verifyOtp() succeeds, so
+        // nothing below this point (membership checks, last-login, token
+        // issuance) runs until the member proves ownership of their email.
+
+        // ✅ Rate limit OTP dispatch per member to avoid mail-bombing an inbox
+        $rateLimitKey = 'member-login-otp:' . $member->member_id;
+
+        if (RateLimiter::tooManyAttempts($rateLimitKey, 5)) {
+            $seconds = RateLimiter::availableIn($rateLimitKey);
+
+            return response()->json([
+                'success' => false,
+                'message' => "Too many login attempts. Please try again in {$seconds} seconds.",
+            ], 429);
+        }
+
+        RateLimiter::hit($rateLimitKey, 900); // 15 minutes
+
+        $reference = $otpService->generate($member, MemberLoginOtp::PURPOSE_LOGIN, $request);
+
+        return response()->json([
+            'success' => true,
+            'requires_otp' => true,
+            'message' => 'We sent a 6-digit verification code to your registered email. Please enter it to continue.',
+            'data' => [
+                'reference' => $reference,
+                'email_hint' => $this->maskEmail($member->member_email),
+                'expires_in_seconds' => MemberOtpService::EXPIRY_MINUTES * 60,
+            ],
+        ]);
+    }
+
+    /**
+     * Verify Login OTP - completes the login started in login()
+     * POST /api/member/auth/verify-otp
+     */
+    public function verifyOtp(Request $request, MemberOtpService $otpService)
+    {
+        $validator = Validator::make($request->all(), [
+            'reference' => 'required|string',
+            'otp' => 'required|digits:6',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Validation failed',
+                'errors' => $validator->errors()
+            ], 422);
+        }
+
+        // ✅ Rate limit brute-force guessing across the whole IP, independent
+        // of the per-record attempt counter stored on the OTP itself.
+        $rateLimitKey = 'member-otp-verify:' . $request->ip();
+
+        if (RateLimiter::tooManyAttempts($rateLimitKey, 15)) {
+            $seconds = RateLimiter::availableIn($rateLimitKey);
+
+            return response()->json([
+                'success' => false,
+                'message' => "Too many attempts. Please try again in {$seconds} seconds.",
+            ], 429);
+        }
+
+        RateLimiter::hit($rateLimitKey, 600); // 10 minutes
+
+        $otp = $otpService->findActiveByReference($request->reference, MemberLoginOtp::PURPOSE_LOGIN);
+
+        if (!$otp) {
+            return response()->json([
+                'success' => false,
+                'message' => 'This verification session is invalid or has expired. Please log in again.',
+                'data' => ['status' => 'invalid_session'],
+            ], 422);
+        }
+
+        $result = $otpService->verify($otp, $request->otp);
+
+        if ($result === 'expired') {
+            return response()->json([
+                'success' => false,
+                'message' => 'This code has expired. Please request a new one.',
+                'data' => ['status' => 'expired'],
+            ], 422);
+        }
+
+        if ($result === 'max_attempts') {
+            $this->logLoginHistory($otp->member_id, $request, MemberLoginHistory::STATUS_FAILED, 'OTP max attempts exceeded');
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Maximum verification attempts exceeded. Please request a new code.',
+                'data' => ['status' => 'max_attempts'],
+            ], 422);
+        }
+
+        if ($result === 'invalid') {
+            $remaining = max(0, $otp->max_attempts - $otp->attempts);
+
+            return response()->json([
+                'success' => false,
+                'message' => "Incorrect code. {$remaining} attempt(s) remaining.",
+                'data' => ['status' => 'invalid', 'attempts_remaining' => $remaining],
+            ], 422);
+        }
+
+        // ─── OTP Verified: Complete The Login ───────────────────────────────
+
+        $member = Member::find($otp->member_id);
+
+        if (!$member) {
+            return response()->json([
+                'success' => false,
+                'message' => 'This verification session is invalid or has expired. Please log in again.',
+            ], 422);
+        }
+
+        return $this->completeLogin($member, $request);
+    }
+
+    /**
+     * Resend Login OTP
+     * POST /api/member/auth/resend-otp
+     */
+    public function resendOtp(Request $request, MemberOtpService $otpService)
+    {
+        $validator = Validator::make($request->all(), [
+            'reference' => 'required|string',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Validation failed',
+                'errors' => $validator->errors()
+            ], 422);
+        }
+
+        $otp = $otpService->findActiveByReference($request->reference, MemberLoginOtp::PURPOSE_LOGIN);
+
+        if (!$otp) {
+            return response()->json([
+                'success' => false,
+                'message' => 'This verification session is invalid or has expired. Please log in again.',
+                'data' => ['status' => 'invalid_session'],
+            ], 422);
+        }
+
+        // ✅ Rate limit resends: max 3 per 10 minutes for this session
+        $rateLimitKey = 'member-otp-resend:' . $otp->reference;
+
+        if (RateLimiter::tooManyAttempts($rateLimitKey, 3)) {
+            $seconds = RateLimiter::availableIn($rateLimitKey);
+
+            return response()->json([
+                'success' => false,
+                'message' => "Please wait {$seconds} seconds before requesting another code.",
+                'data' => ['retry_after_seconds' => $seconds],
+            ], 429);
+        }
+
+        RateLimiter::hit($rateLimitKey, 600); // 10 minutes
+
+        $otpService->resend($otp, $request);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'A new verification code has been sent to your email.',
+            'data' => [
+                'reference' => $otp->reference,
+                'expires_in_seconds' => MemberOtpService::EXPIRY_MINUTES * 60,
+            ],
+        ]);
+    }
+
+    /**
+     * Shared tail-end of the login flow: membership-status evaluation,
+     * last-login update, Sanctum token issuance, and history logging.
+     * Only reached after password + OTP have both been verified.
+     */
+    private function completeLogin(Member $member, Request $request)
+    {
         // ─── Check Membership Status (Core PHP Logic) ──────────────────────
 
         $membershipStatus = $member->member_membershipstatus;
@@ -356,7 +552,7 @@ class MemberAuthController extends Controller
                 $member->update([
                     'member_membershipstatus' => 0
                 ]);
-                
+
                 $needsPaymentRedirect = true;
                 $redirectTo = '/payment/renew';
                 $redirectType = 'renewal';
@@ -385,6 +581,8 @@ class MemberAuthController extends Controller
             'memberlog_location' => $request->userAgent(),
             'memberlog_actionnote' => 'Login successful' . ($needsPaymentRedirect ? ' - Redirecting to payment' : ''),
         ]);
+
+        $this->logLoginHistory($member->member_id, $request, MemberLoginHistory::STATUS_SUCCESS);
 
         // ─── Load Relationships ─────────────────────────────────────────────
 
@@ -433,6 +631,38 @@ class MemberAuthController extends Controller
             'message' => $responseData['message'],
             'data' => $responseData
         ]);
+    }
+
+    /**
+     * Best-effort audit log entry. Never let logging failures break login.
+     */
+    private function logLoginHistory(?int $memberId, Request $request, string $status, ?string $failureReason = null): void
+    {
+        try {
+            MemberLoginHistory::create([
+                'member_id' => $memberId,
+                'login_time' => $status === MemberLoginHistory::STATUS_SUCCESS ? now() : null,
+                'ip_address' => $request->ip(),
+                'user_agent' => substr((string) $request->userAgent(), 0, 255),
+                'status' => $status,
+                'failure_reason' => $failureReason,
+            ]);
+        } catch (\Exception $e) {
+            report($e);
+        }
+    }
+
+    private function maskEmail(string $email): string
+    {
+        [$local, $domain] = array_pad(explode('@', $email, 2), 2, '');
+
+        if (strlen($local) <= 2) {
+            $maskedLocal = str_repeat('*', strlen($local));
+        } else {
+            $maskedLocal = substr($local, 0, 2) . str_repeat('*', max(1, strlen($local) - 2));
+        }
+
+        return $maskedLocal . '@' . $domain;
     }
 
     /**

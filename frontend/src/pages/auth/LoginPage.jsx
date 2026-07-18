@@ -178,15 +178,6 @@ export default function LoginPage() {
           </button>
         </form>
 
-        <div style={{ marginTop: 20, textAlign: 'center', fontSize: 13, color: '#6b7a73' }}>
-          <a 
-            href="/forgot-password" 
-            style={{ color: '#b45f06', textDecoration: 'none' }}
-          >
-            Forgot password?
-          </a>
-        </div>
-
         <style>{`
           @keyframes spin {
             to { transform: rotate(360deg); }

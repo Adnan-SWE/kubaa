@@ -5,14 +5,24 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Member;
+use App\Services\GeoDistanceService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
 class MemberController extends Controller
 {
+    public function __construct(private GeoDistanceService $geoDistance)
+    {
+    }
+
     public function indexPublic(Request $request)
     {
         $perPage = $request->get('per_page', 20);
+
+        // Nearby (coordinate-based) search is entirely optional. When the
+        // params aren't present this returns null and nothing below
+        // changes — existing behavior is untouched.
+        $nearby = $this->geoDistance->resolveParamsFromRequest($request);
 
         $query = Member::where('member_approved', 1)
             ->where('member_activestatus', 1)
@@ -20,6 +30,12 @@ class MemberController extends Controller
             ->with('detail');
 
         $this->applyDirectoryFilters($query, $request);
+
+        if ($nearby) {
+            $this->geoDistance->applyNearbyFilter($query, $nearby['latitude'], $nearby['longitude'], $nearby['radius']);
+            // Closest members first when a nearby search is active.
+            $query->orderBy('distance_km', 'asc');
+        }
 
         // Members no longer sorted alphabetically — sorted by Batch (asc),
         // then Name (asc) for members sharing the same batch.
@@ -61,12 +77,19 @@ class MemberController extends Controller
     {
         $perPage = $request->get('per_page', 20);
 
+        $nearby = $this->geoDistance->resolveParamsFromRequest($request);
+
         $query = Member::where('member_approved', 1)
             ->where('member_activestatus', 1)
             ->where('member_blocked', 0)
             ->with('detail');
 
         $this->applyDirectoryFilters($query, $request);
+
+        if ($nearby) {
+            $this->geoDistance->applyNearbyFilter($query, $nearby['latitude'], $nearby['longitude'], $nearby['radius']);
+            $query->orderBy('distance_km', 'asc');
+        }
 
         $members = $query
             ->orderBy('member_batch', 'asc')
@@ -108,6 +131,12 @@ class MemberController extends Controller
      *   - location: single value or comma-separated list, matched against the
      *               member's detail.memberdetail_professionval3 (case-insensitive)
      *   - search:   case-insensitive match against name, student id, or batch
+     *
+     * Note: the "Nearby Members" coordinate filter (latitude / longitude /
+     * radius) is handled separately by GeoDistanceService — see
+     * resolveParamsFromRequest()/applyNearbyFilter() in indexPublic() and
+     * indexAuthenticated() — since it needs a join + HAVING clause rather
+     * than a simple WHERE.
      */
     private function applyDirectoryFilters($query, Request $request)
     {
@@ -153,7 +182,7 @@ class MemberController extends Controller
      */
     private function formatPublicMember($member)
     {
-        return [
+        $data = [
             'id' => $member->member_id,
             'name' => $member->member_name,
             'batch' => $member->member_batch,
@@ -163,6 +192,13 @@ class MemberController extends Controller
             'photo' => $this->getProfilePhotoUrl($member->member_profilepic),
             'member_type' => $member->member_type,
         ];
+
+        // Only present when a nearby-coordinates search was executed.
+        if (isset($member->distance_km)) {
+            $data['distance_km'] = round((float) $member->distance_km, 2);
+        }
+
+        return $data;
     }
 
     private function formatAuthenticatedMember($member, $withDetail = false)
@@ -201,6 +237,11 @@ class MemberController extends Controller
                     'twitter' => $member->detail->memberdetail_tw,
                 ],
             ];
+        }
+
+        // Only present when a nearby-coordinates search was executed.
+        if (isset($member->distance_km)) {
+            $data['distance_km'] = round((float) $member->distance_km, 2);
         }
 
         return $data;

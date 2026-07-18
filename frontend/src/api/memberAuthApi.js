@@ -60,6 +60,34 @@ export const memberAuthApi = {
   },
 
   /**
+   * Verify Login OTP
+   * POST /api/member/auth/verify-otp
+   */
+  verifyOtp: async (payload) => {
+    try {
+      const response = await api.post('/member/auth/verify-otp', payload);
+      return response.data;
+    } catch (error) {
+      console.error('Verify OTP API Error:', error.response?.data || error.message);
+      throw error;
+    }
+  },
+
+  /**
+   * Resend Login OTP
+   * POST /api/member/auth/resend-otp
+   */
+  resendOtp: async (payload) => {
+    try {
+      const response = await api.post('/member/auth/resend-otp', payload);
+      return response.data;
+    } catch (error) {
+      console.error('Resend OTP API Error:', error.response?.data || error.message);
+      throw error;
+    }
+  },
+
+  /**
    * Get Current Member
    * GET /api/member/auth/me
    */

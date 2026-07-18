@@ -71,6 +71,8 @@ Route::prefix('member')->group(function () {
     Route::prefix('auth')->group(function () {
         Route::post('register',        [MemberAuthController::class, 'register']);
         Route::post('login',           [MemberAuthController::class, 'login']);
+        Route::post('verify-otp',      [MemberAuthController::class, 'verifyOtp']);
+        Route::post('resend-otp',      [MemberAuthController::class, 'resendOtp']);
         // Route::post('forgot-password', [MemberAuthController::class, 'forgotPassword']);
         // Route::post('reset-password',  [MemberAuthController::class, 'resetPassword']);
     });

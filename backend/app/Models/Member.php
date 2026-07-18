@@ -140,6 +140,21 @@ class Member extends Authenticatable
         return $this->hasMany(ValidateOtp::class, 'member_id', 'member_id');
     }
 
+    public function loginOtps()
+    {
+        return $this->hasMany(MemberLoginOtp::class, 'member_id', 'member_id');
+    }
+
+    public function loginHistory()
+    {
+        return $this->hasMany(MemberLoginHistory::class, 'member_id', 'member_id');
+    }
+
+    // public function devices()
+    // {
+    //     return $this->hasMany(MemberDevice::class, 'member_id', 'member_id');
+    // }
+
     /**
      * Accessors
      */

@@ -155,16 +155,78 @@ export function AuthProvider({ children }) {
 
   const memberLogin = async (credentials) => {
   try {
+    // memberAuthApi.login() already resolves to response.data (the parsed
+    // JSON body: { success, message, data, requires_otp? }) — it does not
+    // return the raw axios response, so no outer unwrap is needed here.
     const response = await memberAuthApi.login(credentials);
+
+    // ✅ MFA: valid credentials no longer issue a token directly — the API
+    // now sends a 6-digit OTP to the member's email first. Hand this back
+    // to the caller as-is (no localStorage/session changes) so the login
+    // page can redirect to the OTP verification step.
+    if (response.requires_otp) {
+      const otpData = (response.data && typeof response.data === 'object') ? response.data : {};
+
+      return {
+        success: true,
+        requires_otp: true,
+        message: response.message,
+        ...otpData,
+      };
+    }
+
+    let res = response;
+    if (response.data && typeof response.data === 'object') {
+      res = response.data;
+    }
+
+    return applyMemberSession(res);
+  } catch (error) {
+    console.error('Member login error:', error);
+    throw error;
+  }
+};
+
+/**
+ * Verify the OTP sent during memberLogin() and complete the session.
+ * Same response shape/side-effects as a pre-MFA successful memberLogin().
+ */
+const memberVerifyOtp = async (payload) => {
+  try {
+    const response = await memberAuthApi.verifyOtp(payload);
     let res = response;
 
     if (response.data && typeof response.data === 'object') {
       res = response.data;
     }
-    if (res.data && typeof res.data === 'object') {
-      res = res.data;
-    }
 
+    return applyMemberSession(res);
+  } catch (error) {
+    console.error('Member OTP verification error:', error);
+    throw error;
+  }
+};
+
+/**
+ * Request a new OTP for an in-progress login (does not touch session state).
+ */
+const memberResendOtp = async (payload) => {
+  try {
+    const response = await memberAuthApi.resendOtp(payload);
+    return unwrapResponse(response);
+  } catch (error) {
+    console.error('Member OTP resend error:', error);
+    throw error;
+  }
+};
+
+/**
+ * Shared tail of a successful member login (whether it arrived directly
+ * or via OTP verification): validates the token, stores the session, and
+ * updates state. Extracted from the original memberLogin so both paths
+ * behave identically.
+ */
+const applyMemberSession = (res) => {
     const token = res.access_token || res.token;
     if (!token) {
       throw new Error('Invalid login response: token missing');
@@ -197,10 +259,6 @@ export function AuthProvider({ children }) {
     setAuthType('member');
 
     return res;
-  } catch (error) {
-    console.error('Member login error:', error);
-    throw error;
-  }
 };
 
 // ✅ Add this method to update member data
@@ -395,6 +453,8 @@ export function AuthProvider({ children }) {
 
     // Member Methods
     memberLogin,
+    memberVerifyOtp,
+    memberResendOtp,
     memberLogout,
     memberRegister,
     memberForgotPassword,

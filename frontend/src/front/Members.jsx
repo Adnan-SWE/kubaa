@@ -187,6 +187,8 @@ function normalizeMember(raw, idx) {
     dob:              raw.dob ?? null,
     blood_group:      raw.blood_group ?? null,
     detail:           raw.detail ?? null,
+    // ✅ Only present when returned by a Nearby (coordinate-based) search
+    distance_km:      raw.distance_km ?? null,
   };
 }
 
@@ -266,6 +268,101 @@ function useMembersData() {
 
   return { members, loading, isLive };
 }
+
+/* ─────────────────────────────────────────────────────────────────────────
+   NEARBY MEMBERS (coordinate-based) — additive filter, opt-in only.
+   Browser geolocation is only requested when the user explicitly clicks
+   "Use My Current Location". Once coordinates + a radius are chosen, we
+   hit the existing public members endpoint with extra optional query
+   params (latitude/longitude/radius); the backend ignores them entirely
+   when absent, so normal directory browsing is untouched.
+   ───────────────────────────────────────────────────────────────────────── */
+const RADIUS_OPTIONS_KM = [5, 10, 20, 50, 100];
+
+function useNearbyMembers() {
+  const [nearby, setNearby] = useState({
+    active: false,          // is a nearby result set currently applied?
+    status: "idle",         // idle | locating | denied | unavailable | timeout | unsupported | ready
+    coords: null,           // { lat, lng }
+    radius: 20,
+    members: [],            // members returned by backend, closest-first
+    loading: false,
+    error: null,
+  });
+
+  const requestLocation = useCallback(() => {
+    if (typeof navigator === "undefined" || !("geolocation" in navigator)) {
+      setNearby(n => ({ ...n, status: "unsupported" }));
+      return;
+    }
+    setNearby(n => ({ ...n, status: "locating", error: null }));
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setNearby(n => ({
+          ...n,
+          status: "ready",
+          coords: { lat: pos.coords.latitude, lng: pos.coords.longitude },
+        }));
+      },
+      (err) => {
+        const status = err.code === err.PERMISSION_DENIED ? "denied"
+          : err.code === err.TIMEOUT ? "timeout"
+          : "unavailable";
+        setNearby(n => ({ ...n, status }));
+      },
+      { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 }
+    );
+  }, []);
+
+  const setRadius = useCallback((radius) => {
+    setNearby(n => ({ ...n, radius }));
+  }, []);
+
+  const runSearch = useCallback(async (coordsArg, radiusArg) => {
+    const coords = coordsArg;
+    const radius = radiusArg;
+    if (!coords) return;
+    setNearby(n => ({ ...n, loading: true, error: null }));
+    try {
+      const params = new URLSearchParams({
+        per_page: "999",
+        latitude: String(coords.lat),
+        longitude: String(coords.lng),
+        radius: String(radius),
+      });
+      const res = await fetch(`${API_BASE}/public/members?${params.toString()}`, {
+        headers: { Accept: "application/json" },
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const json = await res.json();
+      const list = json?.data?.data ?? json?.data ?? [];
+      setNearby(n => ({
+        ...n,
+        active: true,
+        loading: false,
+        members: Array.isArray(list) ? list.map(normalizeMember) : [],
+      }));
+    } catch {
+      setNearby(n => ({ ...n, loading: false, error: "Couldn't load nearby members. Please try again." }));
+    }
+  }, []);
+
+  const clear = useCallback(() => {
+    setNearby({ active: false, status: "idle", coords: null, radius: 20, members: [], loading: false, error: null });
+  }, []);
+
+  return { nearby, requestLocation, setRadius, runSearch, clear };
+}
+
+const NEARBY_STATUS_MESSAGES = {
+  locating:    "Detecting your location…",
+  denied:      "Location permission denied. Enable location access in your browser settings to use this feature.",
+  unavailable: "We couldn't determine your location right now. Please try again.",
+  timeout:     "Location request timed out. Please try again.",
+  unsupported: "Your browser doesn't support geolocation.",
+  ready:       "Location detected — pick a radius and search.",
+};
+const NEARBY_ERROR_STATUSES = new Set(["denied", "unavailable", "timeout", "unsupported"]);
 
 async function fetchMemberDetail(id, signal) {
   const res = await fetch(`${API_BASE}/member/members/${id}`, { headers: getAuthHeaders(), signal });
@@ -659,8 +756,70 @@ function ActiveFiltersRow({ filters, onRemoveBatch, onRemoveLocation, onRemoveSe
 /* ─────────────────────────────────────────────────────────────────────────
    FILTER PANEL (desktop)
    ───────────────────────────────────────────────────────────────────────── */
-function FilterPanel({ filters, options, handlers }) {
-  const hasActive = filters.batches.size + filters.locations.size + (filters.search ? 1 : 0) > 0;
+/* ─────────────────────────────────────────────────────────────────────────
+   NEARBY SEARCH PANEL — shared by desktop FilterPanel + mobile drawer
+   ───────────────────────────────────────────────────────────────────────── */
+function NearbySearchPanel({ nearby, onRequestLocation, onRadiusChange, onSearch, onClear }) {
+  const statusMessage = NEARBY_STATUS_MESSAGES[nearby.status] ?? null;
+  const isErrorStatus = NEARBY_ERROR_STATUSES.has(nearby.status);
+
+  return (
+    <div>
+      <span className="filter-label">{Icon.pin} Nearby Members (Current Location)</span>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+        <button
+          type="button"
+          className="gw-btn-ghost"
+          onClick={onRequestLocation}
+          disabled={nearby.status === "locating"}
+          style={{ minHeight: 40 }}
+        >
+          📍 {nearby.status === "locating" ? "Locating…" : "Use My Current Location"}
+        </button>
+        <select
+          className="gw-input"
+          style={{ maxWidth: 130, minHeight: 40 }}
+          value={nearby.radius}
+          onChange={e => onRadiusChange(Number(e.target.value))}
+          aria-label="Search radius"
+        >
+          {RADIUS_OPTIONS_KM.map(r => <option key={r} value={r}>{r} km</option>)}
+        </select>
+        <button
+          type="button"
+          className="gw-btn-primary"
+          onClick={onSearch}
+          disabled={!nearby.coords || nearby.loading}
+          style={{ minHeight: 40, opacity: (!nearby.coords || nearby.loading) ? 0.55 : 1, cursor: (!nearby.coords || nearby.loading) ? "not-allowed" : "pointer" }}
+        >
+          {nearby.loading ? "Searching…" : "Search Nearby"}
+        </button>
+        {nearby.active && (
+          <button type="button" className="clear-all-btn" onClick={onClear}>✕ Clear Nearby</button>
+        )}
+      </div>
+
+      {statusMessage && (
+        <div style={{ fontSize: 12, marginTop: 8, color: isErrorStatus ? T.red : T.textMuted }}>
+          {statusMessage}
+        </div>
+      )}
+      {nearby.error && (
+        <div style={{ fontSize: 12, marginTop: 8, color: T.red }}>{nearby.error}</div>
+      )}
+      {nearby.active && !nearby.loading && (
+        <div style={{ fontSize: 12, marginTop: 8, color: T.textMuted }}>
+          Showing members within {nearby.radius} km of your location
+          {nearby.members.length === 0 ? " — none found." : "."}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function FilterPanel({ filters, options, handlers, nearby, nearbyHandlers }) {
+  const activeCount = filters.batches.size + filters.locations.size + (filters.search ? 1 : 0) + (nearby.active ? 1 : 0);
+  const hasActive = activeCount > 0;
   return (
     <div className="filter-panel">
       <div className="filter-panel-header">
@@ -669,11 +828,11 @@ function FilterPanel({ filters, options, handlers }) {
           Member Filters
           {hasActive && (
             <span style={{ fontSize: 11, fontWeight: 700, padding: "2px 8px", borderRadius: 100, background: T.accent, color: "#fff", marginLeft: 4 }}>
-              {filters.batches.size + filters.locations.size + (filters.search ? 1 : 0)} active
+              {activeCount} active
             </span>
           )}
         </div>
-        {hasActive && <button onClick={handlers.onReset} className="clear-all-btn">↺ Reset All</button>}
+        {hasActive && <button onClick={() => { handlers.onReset(); nearbyHandlers.onClear(); }} className="clear-all-btn">↺ Reset All</button>}
       </div>
       <div className="filter-grid">
         <div>
@@ -691,6 +850,9 @@ function FilterPanel({ filters, options, handlers }) {
             <input type="text" className="gw-input" placeholder="Name, roll number, or batch…" value={filters.search} onChange={e => handlers.onChangeSearch(e.target.value)} />
           </div>
         </div>
+      </div>
+      <div style={{ marginTop: 16, paddingTop: 16, borderTop: `1px solid ${T.border}` }}>
+        <NearbySearchPanel nearby={nearby} onRequestLocation={nearbyHandlers.onRequestLocation} onRadiusChange={nearbyHandlers.onRadiusChange} onSearch={nearbyHandlers.onSearch} onClear={nearbyHandlers.onClear} />
       </div>
       <ActiveFiltersRow
         filters={filters}
@@ -759,10 +921,10 @@ function DrawerCheckboxList({ options, selected, onChange, searchable = false })
   );
 }
 
-function MobileFilterDrawer({ open, onClose, filters, options, handlers }) {
+function MobileFilterDrawer({ open, onClose, filters, options, handlers, nearby, nearbyHandlers }) {
   useLockBodyScroll(open);
   useEscapeKey(open, onClose);
-  const total = filters.batches.size + filters.locations.size + (filters.search ? 1 : 0);
+  const total = filters.batches.size + filters.locations.size + (filters.search ? 1 : 0) + (nearby.active ? 1 : 0);
   if (!open) return null;
   return (
     <>
@@ -800,10 +962,13 @@ function MobileFilterDrawer({ open, onClose, filters, options, handlers }) {
                 <input type="text" className="gw-input" placeholder="Name, roll number, or batch…" value={filters.search} onChange={e => handlers.onChangeSearch(e.target.value)} />
               </div>
             </div>
+            <div className="drawer-filter-group">
+              <NearbySearchPanel nearby={nearby} onRequestLocation={nearbyHandlers.onRequestLocation} onRadiusChange={nearbyHandlers.onRadiusChange} onSearch={nearbyHandlers.onSearch} onClear={nearbyHandlers.onClear} />
+            </div>
           </div>
         </div>
         <div className="drawer-footer">
-          {total > 0 && <button onClick={handlers.onReset} className="clear-all-btn" style={{ flex: "1 1 auto", justifyContent: "center", minHeight: 44 }}>↺ Clear All ({total})</button>}
+          {total > 0 && <button onClick={() => { handlers.onReset(); nearbyHandlers.onClear(); }} className="clear-all-btn" style={{ flex: "1 1 auto", justifyContent: "center", minHeight: 44 }}>↺ Clear All ({total})</button>}
           <button onClick={onClose} className="gw-btn-primary" style={{ flex: "2 1 auto", minHeight: 44 }}>✓ Apply &amp; View Results</button>
         </div>
       </div>
@@ -1135,7 +1300,14 @@ const MemberCard = memo(function MemberCard({ member: m, onView, isAuthenticated
         <div className="mem-card-info-row">
           <span className="mem-card-info-icon">{Icon.pin}</span>
           <span className="mem-card-info-label">Location</span>
-          <span className="mem-card-info-val">{m.location}</span>
+          <span className="mem-card-info-val">
+            {m.location}
+            {typeof m.distance_km === "number" && (
+              <span style={{ marginLeft: 8, fontSize: 11, fontWeight: 700, color: T.accentDim, background: T.accentSubtle, border: "1px solid rgba(180,95,6,.18)", borderRadius: 100, padding: "1px 8px", whiteSpace: "nowrap" }}>
+                {m.distance_km < 1 ? "< 1 km away" : `${m.distance_km.toFixed(1)} km away`}
+              </span>
+            )}
+          </span>
         </div>
       </div>
 
@@ -1329,6 +1501,7 @@ export default function Members() {
   const { isAuthenticated } = useAuth();
   const navigate = useNavigate();
   const { members, loading } = useMembersData();
+  const { nearby, requestLocation, setRadius, runSearch, clear: clearNearby } = useNearbyMembers();
 
   const [filters, setFilters] = useState({
     search: "", batches: new Set(), locations: new Set(),
@@ -1347,11 +1520,27 @@ export default function Members() {
     locations: uniqueSortedStrings(members.map(m => m.location)).map(l => ({ id: l, label: l })),
   }), [members]);
 
+  /* ── Nearby search handlers (additive filter — everything else below
+        keeps working exactly as before whether or not it's active). ── */
+  const handleNearbySearch = useCallback(() => {
+    if (!nearby.coords) return;
+    runSearch(nearby.coords, nearby.radius);
+  }, [nearby.coords, nearby.radius, runSearch]);
+  const nearbyHandlers = {
+    onRequestLocation: requestLocation,
+    onRadiusChange: setRadius,
+    onSearch: handleNearbySearch,
+    onClear: clearNearby,
+  };
+
   /* ── Filtered & sorted list — search covers name, student id, and batch only.
-        Sorted by Batch ascending, then Name ascending (client requirement). ── */
+        Sorted by Batch ascending, then Name ascending (client requirement),
+        unless a Nearby search is active, in which case the backend's
+        closest-first order (via distance_km) is preserved instead. ── */
   const filtered = useMemo(() => {
+    const source = nearby.active ? nearby.members : members;
     const q = debouncedSearch.trim().toLowerCase();
-    const list = members.filter(m => {
+    const list = source.filter(m => {
       if (filters.batches.size    && !filters.batches.has(String(m.batch)))  return false;
       if (filters.locations.size  && !filters.locations.has(m.location))    return false;
       if (q) {
@@ -1360,14 +1549,15 @@ export default function Members() {
       }
       return true;
     });
+    if (nearby.active) return list; // already sorted closest-first by the backend
     return list.sort((a, b) => {
       const batchDiff = (a.batch ?? 0) - (b.batch ?? 0);
       if (batchDiff !== 0) return batchDiff;
       return (a.name || "").localeCompare(b.name || "");
     });
-  }, [members, filters, debouncedSearch]);
+  }, [members, filters, debouncedSearch, nearby.active, nearby.members]);
 
-  useEffect(() => { setPage(1); }, [filters]);
+  useEffect(() => { setPage(1); }, [filters, nearby.active]);
 
   const lastPage  = Math.max(1, Math.ceil(filtered.length / PER_PAGE));
   const currPage  = Math.min(page, lastPage);
@@ -1399,7 +1589,7 @@ export default function Members() {
 
   const handleCloseModal = useCallback(() => setActiveView(null), []);
 
-  const totalActiveFilters = filters.batches.size + filters.locations.size + (filters.search ? 1 : 0);
+  const totalActiveFilters = filters.batches.size + filters.locations.size + (filters.search ? 1 : 0) + (nearby.active ? 1 : 0);
   const hasFilters         = totalActiveFilters > 0;
 
   return (
@@ -1415,7 +1605,7 @@ export default function Members() {
             {totalActiveFilters > 0 && <span className="mobile-filter-trigger-badge">{totalActiveFilters} active</span>}
           </button>
 
-          <FilterPanel filters={filters} options={options} handlers={filterHandlers} />
+          <FilterPanel filters={filters} options={options} handlers={filterHandlers} nearby={nearby} nearbyHandlers={nearbyHandlers} />
 
           <div className="mem-reveal mem-heading-row" ref={headingRef}>
             <div>
@@ -1428,7 +1618,7 @@ export default function Members() {
             <div className="mem-heading-right">
               {!isAuthenticated && (
                 <span style={{ fontSize: 12, color: T.textMuted, background: T.surfaceHigh, padding: "5px 12px", borderRadius: 100, border: `1px solid ${T.border}`, display: "flex", alignItems: "center", gap: 5 }}>
-                  🔒 <Link to="/login" style={{ color: T.accent, fontWeight: 600 }}>Log in</Link> to view full profiles
+                  🔒 <Link to="/member/login" style={{ color: T.accent, fontWeight: 600 }}>Log in</Link> to view full profiles
                 </span>
               )}
               <div className="view-tabs">
@@ -1466,7 +1656,7 @@ export default function Members() {
         {totalActiveFilters > 0 && <span className="filter-fab-badge">{totalActiveFilters}</span>}
       </button>
 
-      <MobileFilterDrawer open={drawerOpen} onClose={() => setDrawerOpen(false)} filters={filters} options={options} handlers={filterHandlers} />
+      <MobileFilterDrawer open={drawerOpen} onClose={() => setDrawerOpen(false)} filters={filters} options={options} handlers={filterHandlers} nearby={nearby} nearbyHandlers={nearbyHandlers} />
 
       {activeView?.type === "gate" && (
         <LoginGateModal memberName={activeView.member.name} onClose={handleCloseModal} onLogin={() => { handleCloseModal(); navigate("/member/login"); }} />

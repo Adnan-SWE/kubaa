@@ -1034,54 +1034,6 @@ function Hero() {
         <div style={{ width: 1, height: 36, background: `linear-gradient(#fff,transparent)` }} />
       </div>
     </section>
-
-    {/* ── Floating Donate CTA — half inside / half outside the hero slider ── */}
-    <Link
-      to="/donations"
-      style={{
-        position: "absolute",
-        bottom: 0,
-        left: "60%",
-        transform: "translateX(-50%) translateY(50%)",
-        zIndex: 10,
-        display: "inline-flex",
-        alignItems: "center",
-        justifyContent: "center",
-        gap: 9,
-        padding: "14px 42px",
-        minWidth: 230,
-        background: `linear-gradient(135deg, ${T.accent} 0%, ${T.green} 50%, ${T.blue} 100%)`,
-        backgroundSize: "200% 200%",
-        color: "#fff",
-        fontFamily: T.fontDisplay,
-        fontWeight: 700,
-        fontSize: "clamp(13px,1.2vw,15px)",
-        borderRadius: T.radiusSm,
-        letterSpacing: "0.3px",
-        whiteSpace: "nowrap",
-        textDecoration: "none",
-        boxShadow: `0 8px 28px rgba(243,156,18,0.40), 0 2px 8px rgba(0,0,0,0.15)`,
-        transition: "transform 0.22s cubic-bezier(.4,0,.2,1), box-shadow 0.22s",
-      }}
-      onMouseEnter={(e) => {
-        e.currentTarget.style.transform = "translateX(-50%) translateY(50%) translateY(-3px)";
-        e.currentTarget.style.boxShadow = `0 14px 36px rgba(243,156,18,0.55), 0 4px 12px rgba(0,0,0,0.18)`;
-      }}
-      onMouseLeave={(e) => {
-        e.currentTarget.style.transform = "translateX(-50%) translateY(50%)";
-        e.currentTarget.style.boxShadow = `0 8px 28px rgba(243,156,18,0.40), 0 2px 8px rgba(0,0,0,0.15)`;
-      }}
-    >
-      {/* Heart / donate icon */}
-      <svg width="17" height="17" viewBox="0 0 17 17" fill="none" aria-hidden="true">
-        <path
-          d="M8.5 14.5S2 10.5 2 6a3.5 3.5 0 0 1 6.5-1.8A3.5 3.5 0 0 1 15 6c0 4.5-6.5 8.5-6.5 8.5z"
-          fill="currentColor"
-          opacity="0.9"
-        />
-      </svg>
-      Donate Now
-    </Link>
     </div>
   );
 }
@@ -2065,18 +2017,10 @@ function DonationCTA() {
             }}
           >
             <Link to="/donations" className="gw-btn-secondary" style={{ background: "#fff", color: T.greenDim }}>
-              Donate Now
+              Scholarship Donation
             </Link>
-            <Link
-              to="/member/register"
-              className="gw-btn-ghost"
-              style={{
-                background: "rgba(255,255,255,0.15)",
-                borderColor: "rgba(255,255,255,0.3)",
-                color: "#fff",
-              }}
-            >
-              Become a Member
+            <Link to="/donations" className="gw-btn-secondary" style={{ background: "#fff", color: T.greenDim }}>
+              Welfare Donation
             </Link>
           </div>
         </div>
@@ -2085,7 +2029,14 @@ function DonationCTA() {
       <style>{`
         @media (max-width: 600px) {
           .donation-cta-buttons {
+            flex-direction: column;
             flex-wrap: nowrap !important;
+            align-items: stretch;
+          }
+          .donation-cta-buttons a {
+            width: 100%;
+            text-align: center;
+            justify-content: center;
           }
         }
       `}</style>

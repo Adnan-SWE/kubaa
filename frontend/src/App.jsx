@@ -98,6 +98,7 @@ import ActivityDetails from './front/ActivityDetails'
 
 // ─── Member Auth & Dashboard ──────────────────────────────────────────────
 import MemberLogin from './front/auth/MemberLogin.jsx'
+import MemberOtpVerification from './front/auth/MemberOtpVerification.jsx'
 import ForgotPassword from './front/auth/ForgotPassword.jsx'
 import ResetPassword from './front/auth/ResetPassword.jsx'
 import MemberRegistration from './front/auth/MemberRegistration.jsx'
@@ -248,6 +249,7 @@ export default function App() {
 
           {/* ─── Member Auth Routes (Public) ────────────────────────────── */}
           <Route path="member/login"         element={<MemberLogin />} />
+          <Route path="member/verify-otp"    element={<MemberOtpVerification />} />
           <Route path="member/forgot-password"         element={<ForgotPassword />} />
           <Route path="member/reset-password"          element={<ResetPassword />} />
           <Route path="member/register"      element={<MemberRegistration />} />

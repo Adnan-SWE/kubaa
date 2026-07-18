@@ -112,6 +112,18 @@ const MemberLogin = () => {
         return;
       }
 
+      // ✅ MFA: credentials were valid, but an OTP must be verified first
+      if (result?.requires_otp) {
+        navigate('/member/verify-otp', {
+          state: {
+            reference: result.reference,
+            email_hint: result.email_hint,
+            expires_in_seconds: result.expires_in_seconds,
+          },
+        });
+        return;
+      }
+
       // ✅ Check if redirect is needed
       if (result?.redirect?.needed) {
         navigate(result.redirect.to, {
